@@ -778,8 +778,9 @@ function drawCard(){
   c2.shadowBlur=12;c2.fillStyle=T.sub;c2.font='italic 40px "Cormorant Garamond", Georgia, serif';c2.fillText('Kepada',CW/2,480);
   c2.fillStyle=T.ink;c2.font='600 62px "Cormorant Garamond", Georgia, serif';
   let tn=to;while(c2.measureText(tn).width>860&&tn.length>3)tn=tn.slice(0,-2);if(tn!==to)tn=tn.trim()+'…';c2.fillText(tn,CW/2,548);
-  let fs=52,lines;do{c2.font='italic '+fs+'px "Cormorant Garamond", Georgia, serif';lines=wrapText(msg,820);fs-=3}while(lines.length*fs*1.36>400&&fs>30);
-  fs+=3;const lh=fs*1.36,top=620+(400-lines.length*lh)/2+fs;c2.fillStyle=T.ink;lines.forEach((l,i)=>c2.fillText(l,CW/2,top+i*lh));
+  const BOXH=410,MAXW=840;let fs=96,lines;
+  for(;fs>=28;fs-=2){c2.font='italic '+fs+'px "Cormorant Garamond", Georgia, serif';lines=wrapText(msg,MAXW);if(lines.length*fs*1.32<=BOXH)break}
+  const lh=fs*1.32,top=612+(BOXH-lines.length*lh)/2+fs*.95;c2.fillStyle=T.ink;lines.forEach((l,i)=>c2.fillText(l,CW/2,top+i*lh));
   c2.strokeStyle=T.acc;c2.globalAlpha=.6;c2.lineWidth=1.5;c2.beginPath();c2.moveTo(CW/2-140,1060);c2.lineTo(CW/2+140,1060);c2.stroke();c2.globalAlpha=1;
   if(from){c2.fillStyle=T.sub;c2.font='italic 38px "Cormorant Garamond", Georgia, serif';c2.fillText('Dengan kasih,',CW/2,1112);
     c2.fillStyle=T.ink;c2.font='600 56px "Cormorant Garamond", Georgia, serif';let fn=from;while(c2.measureText(fn).width>860&&fn.length>3)fn=fn.slice(0,-2);c2.fillText(fn,CW/2,1172)}
