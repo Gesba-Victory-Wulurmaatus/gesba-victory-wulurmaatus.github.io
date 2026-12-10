@@ -595,6 +595,8 @@ function askMotion(){
 
 /* amplop */
 $('open').addEventListener('click',()=>{
+  try{const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;
+    if(fs&&!(document.fullscreenElement||document.webkitFullscreenElement)){const r=fs.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}}catch(e){}
   try{play()}catch(e){}askMotion();
   const w=$('cvw');w.classList.add('opened');
   setTimeout(()=>w.classList.add('under'),1050);
