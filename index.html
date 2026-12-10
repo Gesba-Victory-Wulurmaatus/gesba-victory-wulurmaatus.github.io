@@ -69,8 +69,7 @@ img{display:block;max-width:100%}
 .eholly{z-index:5;position:absolute;inset:auto;left:50%;top:58.8%;width:40%;transform:translate(-50%,-62%);transition:opacity .6s}
 .opened .eholly{opacity:0}
 .seal{z-index:6;inset:auto;left:50%;top:58.8%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;border-radius:50%;
-}
-.armed .seal{animation:beat 2.4s ease-in-out infinite}
+animation:beat 2.4s 1.4s ease-in-out infinite}
 .seal svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
 .seal:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 @keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
@@ -82,8 +81,7 @@ img{display:block;max-width:100%}
 .foot{display:grid;gap:4px;margin-top:6px;transition:opacity 1s ease}
 .foot .to{font-size:16px;color:var(--dim)}
 .foot .guest{font-size:24px;font-weight:600;min-height:1.2em}
-.foot em{margin-top:14px;font-size:16px;color:var(--gold);opacity:0;transition:opacity .8s}
-.armed .foot em{opacity:1;animation:blink 2.4s .8s ease-in-out infinite}
+.foot em{margin-top:14px;font-size:16px;color:var(--gold);animation:blink 2.4s 1.4s ease-in-out infinite}
 .cover.armed{cursor:pointer}
 @keyframes blink{50%{opacity:.35}}
 .opened~.foot,.opened .foot{opacity:0}
@@ -153,7 +151,7 @@ img{display:block;max-width:100%}
     <div class="foot" id="foot">
       <div class="to">Kepada Yth.</div>
       <div class="guest" id="guest">Bapak/Ibu/Saudara/i</div>
-      <em>Ketuk di mana saja untuk membuka</em>
+      <em id="ehint">Ketuk segel untuk membuka</em>
     </div>
   </div>
 </section>
@@ -641,8 +639,8 @@ function nudge(){if(nudged||touched||scrollY>30||reduce)return;nudged=true;nudgi
 
 /* amplop */
 let armed=false,openedInv=false;
-setTimeout(()=>{armed=true;$('cover').classList.add('armed')},3000);
-function openInv(){if(!armed||openedInv)return;openedInv=true;
+setTimeout(()=>{armed=true;$('cover').classList.add('armed');$('ehint').textContent='Ketuk di mana saja untuk membuka'},3000);
+function openInv(force){if(openedInv||(!armed&&force!==true))return;openedInv=true;
   try{const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;
     if(fs&&!(document.fullscreenElement||document.webkitFullscreenElement)){const r=fs.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}}catch(e){}
   try{play()}catch(e){}askMotion();
@@ -652,8 +650,9 @@ function openInv(){if(!armed||openedInv)return;openedInv=true;
     mus.classList.add('on');hero.classList.add('go');window.scrollTo(0,0);
     touched=false;setTimeout(()=>hero.classList.add('done'),10000);setTimeout(nudge,10400)},2900);
 }
-$('cover').addEventListener('click',openInv);
-addEventListener('keydown',e=>{if(!openedInv&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInv()}});
+$('open').addEventListener('click',e=>{e.stopPropagation();openInv(true)});
+$('cover').addEventListener('click',()=>openInv());
+addEventListener('keydown',e=>{if(!openedInv&&e.target!==$('open')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInv()}});
 $('skip').addEventListener('click',()=>{
   hero.classList.add('done');touched=false;setTimeout(nudge,1400);
   hero.getAnimations({subtree:true}).forEach(a=>{const t=a.effect.getComputedTiming();
