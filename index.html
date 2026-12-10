@@ -635,8 +635,8 @@ function askMotion(){
 
 /* dorongan halus agar tamu tahu bisa digeser */
 let touched=false,nudged=false,nudging=false;
-['touchstart','wheel','keydown'].forEach(ev=>addEventListener(ev,()=>{touched=true},{passive:true}));
-function nudge(){if(nudged||touched||scrollY>30||reduce)return;nudged=true;nudging=true;
+['touchstart','wheel','keydown'].forEach(ev=>addEventListener(ev,()=>{if(nudging)touched=true},{passive:true}));
+function nudge(){if(nudged||scrollY>30||reduce)return;touched=false;nudged=true;nudging=true;
   const D=Math.min(170,innerHeight*.2),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const run=(from,to,ms,done)=>{const t0=performance.now();(function f(n){if(touched){nudging=false;return}const k=Math.min(1,(n-t0)/ms);scrollTo(0,from+(to-from)*ease(k));if(k<1)requestAnimationFrame(f);else done&&done()})(t0)};
   run(0,D,900,()=>setTimeout(()=>run(D,0,900,()=>{nudging=false}),550))}
