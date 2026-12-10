@@ -48,21 +48,29 @@ img{display:block;max-width:100%}
 .head{display:grid;gap:4px;margin-bottom:calc(var(--w) * .68 * .5)}
 .head small{font-style:italic;color:var(--dim);font-size:17px}
 .head .sc{font-family:"Pinyon Script",cursive;color:var(--gold);font-size:clamp(28px,7.4vw,42px);line-height:1.15;max-width:calc(100vw - 56px);text-wrap:balance}
-.env{position:relative;width:var(--w);aspect-ratio:100/68;perspective:1400px;filter:drop-shadow(0 26px 40px rgba(0,0,0,.65))}
+.env{position:relative;width:var(--w);aspect-ratio:100/68;perspective:1400px;animation:float 6s 1.6s ease-in-out infinite}
+.env::before{content:"";position:absolute;left:6%;right:6%;bottom:-9%;height:14%;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(14px);z-index:0}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-6px) rotate(-.4deg)}}
+.opened .env{animation:none;transform:rotate(-.6deg);transition:transform 1s}
 .env>*{position:absolute;inset:0}
-.back{border-radius:6px;background:linear-gradient(#1c1108,#2b1b0c);box-shadow:inset 0 0 0 1px rgba(217,180,106,.35)}
-.letter{inset:5% 5% 6%;border-radius:3px;z-index:2;display:grid;place-content:center;gap:2px;padding:8px;
-  background:linear-gradient(160deg,#f8eed6,#ead7ae);color:#2a1a0a;box-shadow:0 0 0 1px rgba(167,124,53,.5) inset,0 0 0 5px #f3e4c2 inset,0 0 0 6px rgba(167,124,53,.55) inset;
+.back{border-radius:4px;background:#e7dcc3;box-shadow:inset 0 0 0 1px rgba(120,90,40,.25),0 2px 0 rgba(0,0,0,.25)}
+.back::before{content:"";position:absolute;inset:4% 4% 0;border-radius:3px 3px 0 0;
+  background:repeating-linear-gradient(45deg,rgba(217,180,106,.28) 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,rgba(217,180,106,.28) 0 1px,transparent 1px 9px),radial-gradient(120% 90% at 50% 0,#7a1820,#3d070c)}
+.letter{inset:6% 7% 7%;border-radius:2px;z-index:2;display:grid;place-content:center;gap:2px;padding:8px;
+  background:linear-gradient(160deg,#fffaf0,#f1e6cc);color:#2a1a0a;box-shadow:0 1px 3px rgba(0,0,0,.35),0 0 0 6px #fffaf0 inset,0 0 0 7px rgba(176,134,60,.7) inset;
   transition:transform 2s cubic-bezier(.33,0,.15,1)}
 .letter .s{font-family:"Pinyon Script",cursive;color:#9a6f2c;font-size:calc(var(--w) * .085);line-height:1.1}
 .letter b{font-weight:600;font-size:calc(var(--w) * .062);line-height:1.15}
 .letter span{font-style:italic;font-size:calc(var(--w) * .042);color:#6b5032}
-.front{z-index:3;width:100%;height:100%}
-.flap{z-index:4;width:100%;height:100%;transform-origin:50% 0;transition:transform 1.4s cubic-bezier(.45,0,.2,1)}
+.front{z-index:3;width:100%;height:100%;overflow:visible}
+.flap{z-index:4;transform-style:preserve-3d;transform-origin:50% 0;transition:transform 1.4s cubic-bezier(.45,0,.2,1)}
+.flap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.flap .fb{transform:rotateX(180deg)}
 .eholly{z-index:5;position:absolute;inset:auto;left:50%;top:58.8%;width:40%;transform:translate(-50%,-62%);transition:opacity .6s}
 .opened .eholly{opacity:0}
 .seal{z-index:6;inset:auto;left:50%;top:58.8%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;border-radius:50%;
-  animation:beat 2.4s 1.6s ease-in-out infinite}
+}
+.armed .seal{animation:beat 2.4s ease-in-out infinite}
 .seal svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
 .seal:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 @keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
@@ -74,7 +82,9 @@ img{display:block;max-width:100%}
 .foot{display:grid;gap:4px;margin-top:6px;transition:opacity 1s ease}
 .foot .to{font-size:16px;color:var(--dim)}
 .foot .guest{font-size:24px;font-weight:600;min-height:1.2em}
-.foot em{margin-top:14px;font-size:16px;color:var(--gold);animation:blink 2.4s ease-in-out infinite}
+.foot em{margin-top:14px;font-size:16px;color:var(--gold);opacity:0;transition:opacity .8s}
+.armed .foot em{opacity:1;animation:blink 2.4s .8s ease-in-out infinite}
+.cover.armed{cursor:pointer}
 @keyframes blink{50%{opacity:.35}}
 .opened~.foot,.opened .foot{opacity:0}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
@@ -90,22 +100,40 @@ img{display:block;max-width:100%}
       <div class="letter"><div class="s">Undangan</div><b>Ibadah Perayaan<br>Pra-Natal</b><span>Minggu, 20 Desember 2026</span></div>
       <svg class="front" viewBox="0 0 100 68" preserveAspectRatio="none" aria-hidden="true">
         <defs>
+          <linearGradient id="ivL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#efe5cf"/><stop offset="1" stop-color="#ddcfae"/></linearGradient>
+          <linearGradient id="ivR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#e9dec4"/><stop offset="1" stop-color="#d8c9a6"/></linearGradient>
+          <linearGradient id="ivB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6eedc"/><stop offset="1" stop-color="#e7dabd"/></linearGradient>
+          <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.6 1.1" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .22 0"/></filter>
+          <filter id="fold" x="-10%" y="-30%" width="120%" height="140%"><feDropShadow dx="0" dy="-.5" stdDeviation=".9" flood-color="#3b2a10" flood-opacity=".35"/></filter>
+          <clipPath id="pkc"><path d="M0 0L50 36L100 0V68H0Z"/></clipPath>
           <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d58f"/><stop offset=".5" stop-color="#a77c35"/><stop offset="1" stop-color="#e3c27a"/></linearGradient>
-          <linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1d0d"/><stop offset="1" stop-color="#1a1007"/></linearGradient>
-          <pattern id="dm" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 3h6M3 0v6" stroke="#d9b46a" stroke-width=".18" opacity=".22"/></pattern>
         </defs>
-        <path d="M0 0L50 38L100 0V68H0Z" fill="url(#pk)"/>
-        <path d="M0 0L50 38L100 0V68H0Z" fill="url(#dm)"/>
-        <path d="M0 68L44 33M100 68L56 33" stroke="url(#gd)" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" opacity=".8"/>
-        <path d="M3 65.5V6M97 65.5V6M3 65.5H97" stroke="url(#gd)" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" opacity=".45"/>
+        <path d="M0 0L50 36L0 68Z" fill="url(#ivL)"/>
+        <path d="M100 0L50 36L100 68Z" fill="url(#ivR)"/>
+        <path d="M0 68L50 31L100 68Z" fill="url(#ivB)" filter="url(#fold)"/>
+        <g clip-path="url(#pkc)"><rect width="100" height="68" filter="url(#paper)"/></g>
+        <path d="M0 68L50 31L100 68" stroke="#b8924b" stroke-width=".8" vector-effect="non-scaling-stroke" fill="none" opacity=".55"/>
+        <path d="M.5 .5V67.5H99.5V.5" stroke="#b8924b" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" opacity=".35"/>
       </svg>
-      <svg class="flap" viewBox="0 0 100 68" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2510"/><stop offset="1" stop-color="#22150a"/></linearGradient></defs>
-        <path d="M0 0H100L50 40Z" fill="url(#fl)"/>
-        <path d="M0 0H100L50 40Z" fill="url(#dm)"/>
-        <path d="M0 0L50 40L100 0" stroke="url(#gd)" stroke-width="1.4" vector-effect="non-scaling-stroke" fill="none"/>
-        <path d="M8 2.5H92L50 36Z" stroke="url(#gd)" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" opacity=".5"/>
-      </svg>
+      <div class="flap">
+        <svg class="ff" viewBox="0 0 100 68" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ivF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7efdd"/><stop offset="1" stop-color="#e3d4b2"/></linearGradient>
+            <filter id="fsh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="1.1" stdDeviation="1.2" flood-color="#2a1c08" flood-opacity=".45"/></filter>
+            <clipPath id="flc"><path d="M0 0H100L50 40Z"/></clipPath>
+          </defs>
+          <path d="M0 0H100L50 40Z" fill="url(#ivF)" filter="url(#fsh)"/>
+          <g clip-path="url(#flc)"><rect width="100" height="68" filter="url(#paper)"/></g>
+          <path d="M0 0L50 40L100 0" stroke="url(#gd)" stroke-width="1.3" vector-effect="non-scaling-stroke" fill="none"/>
+        </svg>
+        <svg class="fb" viewBox="0 0 100 68" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <pattern id="lin" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#5e0f16"/><path d="M0 2.5h5M2.5 0v5" stroke="#d9b46a" stroke-width=".25" opacity=".45"/></pattern>
+          </defs>
+          <path d="M0 68H100L50 28Z" fill="#e7dcc3"/>
+          <path d="M4 68H96L50 32.5Z" fill="url(#lin)"/>
+        </svg>
+      </div>
       <svg class="eholly" viewBox="0 0 90 50" aria-hidden="true"><path d="M45 25c-9-13-27-16-38-8 4 1 6 4 3 7 6 0 7 5 4 7 10 4 22 1 31-6z" fill="#2f5a35" stroke="#d9b46a" stroke-width=".8"/><path d="M45 25c9-13 27-16 38-8-4 1-6 4-3 7-6 0-7 5-4 7-10 4-22 1-31-6z" fill="#285030" stroke="#d9b46a" stroke-width=".8"/></svg>
       <button class="seal" id="open" type="button" aria-label="Buka undangan">
         <svg viewBox="0 0 100 100">
@@ -125,7 +153,7 @@ img{display:block;max-width:100%}
     <div class="foot" id="foot">
       <div class="to">Kepada Yth.</div>
       <div class="guest" id="guest">Bapak/Ibu/Saudara/i</div>
-      <em>Ketuk segel untuk membuka</em>
+      <em>Ketuk di mana saja untuk membuka</em>
     </div>
   </div>
 </section>
@@ -307,6 +335,7 @@ h2{margin:0;font-weight:500;font-size:clamp(32px,6vw,46px);line-height:1.08;text
 .date .day{font-size:clamp(76px,20vw,112px);line-height:.9;color:var(--gold);font-weight:400}
 .time{font-style:italic;font-size:22px;margin-bottom:34px}
 .place{font-size:21px;line-height:1.35;font-weight:600;margin-bottom:6px}
+.cdl{margin:38px 0 -26px;font-style:italic;font-size:19px;color:var(--gold)}
 .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:440px;margin:40px auto 0}
 .cd div{border:1px solid rgba(217,180,106,.35);padding:14px 4px 10px;border-radius:4px;background:rgba(217,180,106,.05)}
 .cd b{display:block;font-size:clamp(30px,7vw,40px);font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
@@ -328,6 +357,7 @@ h2{margin:0;font-weight:500;font-size:clamp(32px,6vw,46px);line-height:1.08;text
     <div class="time">Pukul 15.00 WITA</div>
     <div class="place">Gereja Segala Bangsa “Victory” Wulurmaatus</div>
     <div class="muted">Modoinding, Wulurmaatus</div>
+    <p class="cdl" id="cdl">Ibadah akan dimulai dalam</p>
     <div class="cd" id="cd">
       <div><b id="cdD">00</b><span>Hari</span></div><div><b id="cdH">00</b><span>Jam</span></div>
       <div><b id="cdM">00</b><span>Menit</span></div><div><b id="cdS">00</b><span>Detik</span></div>
@@ -523,7 +553,7 @@ h2{margin:0;font-weight:500;font-size:clamp(32px,6vw,46px);line-height:1.08;text
   <div class="wrap rv">
     <div class="gtease">
       <svg class="gico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#101329" stroke="#d9b46a" stroke-opacity=".5"/><path d="M24 9l2.6 9.4L36 21l-9.4 2.6L24 33l-2.6-9.4L12 21l9.4-2.6z" fill="#ffe7a8"/><path d="M14 38l6-5 4 3 4-3 6 5" stroke="#d9b46a" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="gtx"><b>Mini game: Ikuti Sang Bintang</b><span>Opsional · sekitar 30 detik</span></div>
+      <div class="gtx"><b>Mini game: Ikuti Sang Bintang</b><span>Seru dan singkat, cuma 30 detik</span></div>
       <button class="gopen" id="gOpen" type="button" aria-expanded="false" aria-controls="gpanel">Main</button>
     </div>
     <div class="gpanel" id="gpanel" hidden>
@@ -610,7 +640,9 @@ function nudge(){if(nudged||touched||scrollY>30||reduce)return;nudged=true;nudgi
   run(0,D,900,()=>setTimeout(()=>run(D,0,900,()=>{nudging=false}),550))}
 
 /* amplop */
-$('open').addEventListener('click',()=>{
+let armed=false,openedInv=false;
+setTimeout(()=>{armed=true;$('cover').classList.add('armed')},3000);
+function openInv(){if(!armed||openedInv)return;openedInv=true;
   try{const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;
     if(fs&&!(document.fullscreenElement||document.webkitFullscreenElement)){const r=fs.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}}catch(e){}
   try{play()}catch(e){}askMotion();
@@ -619,7 +651,9 @@ $('open').addEventListener('click',()=>{
   setTimeout(()=>{$('cover').classList.add('gone');document.body.classList.remove('locked');
     mus.classList.add('on');hero.classList.add('go');window.scrollTo(0,0);
     touched=false;setTimeout(()=>hero.classList.add('done'),10000);setTimeout(nudge,10400)},2900);
-});
+}
+$('cover').addEventListener('click',openInv);
+addEventListener('keydown',e=>{if(!openedInv&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInv()}});
 $('skip').addEventListener('click',()=>{
   hero.classList.add('done');touched=false;setTimeout(nudge,1400);
   hero.getAnimations({subtree:true}).forEach(a=>{const t=a.effect.getComputedTiming();
@@ -652,7 +686,7 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 /* hitung mundur */
 const target=new Date('2026-12-20T15:00:00+08:00').getTime(),pad=n=>String(n).padStart(2,'0');
 function tick(){let d=target-Date.now();
-  if(d<=0){$('cd').outerHTML='<div class="cdone">Kami bersyukur atas kehadiran dan doa Bapak/Ibu/Saudara/i.</div>';clearInterval(ct);return}
+  if(d<=0){$('cdl').remove();$('cd').outerHTML='<div class="cdone">Kami bersyukur atas kehadiran dan doa Bapak/Ibu/Saudara/i.</div>';clearInterval(ct);return}
   const s=Math.floor(d/1000);$('cdD').textContent=pad(Math.floor(s/86400));$('cdH').textContent=pad(Math.floor(s%86400/3600));
   $('cdM').textContent=pad(Math.floor(s%3600/60));$('cdS').textContent=pad(s%60)}
 const ct=setInterval(tick,1000);tick();
