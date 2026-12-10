@@ -432,7 +432,7 @@ h2{margin:0;font-weight:500;font-size:clamp(32px,6vw,46px);line-height:1.08;text
     <p class="sc2">Poster Acara</p>
     <h2>Bagikan kabar sukacita ini</h2>
     <div class="pframe" id="pframe"><img src="a/poster.jpg" alt="Poster Ibadah Perayaan Pra-Natal GESBA Victory Wulurmaatus"></div>
-    <div class="actions" style="margin-top:6px"><a class="btn" href="a/poster.jpg" download="Poster Pra-Natal GESBA Victory.jpg">Unduh poster</a></div>
+    <div class="actions" style="margin-top:6px"><a class="btn" href="a/poster-hq.jpg" download="Poster Pra-Natal GESBA Victory.jpg">Unduh poster</a></div>
     <div class="share">
       <p>Bagikan poster ke</p>
       <div class="sh">
@@ -692,7 +692,7 @@ const ct=setInterval(tick,1000);tick();
 
 /* bagikan */
 const LINK=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://gesba-victory-wulurmaatus.github.io/');
-const PURL=new URL('a/poster.jpg',LINK).href;
+const PURL=new URL('a/poster-hq.jpg',LINK).href;
 $('shWa').href='https://wa.me/?text='+encodeURIComponent(PURL);
 $('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(PURL);
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),4500)}
@@ -857,7 +857,7 @@ let DL=null,cardB=null,posterFile=null;
 function cardName(){return 'Kartu Natal'+($('cTo').value.trim()?' untuk '+$('cTo').value.trim().replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,30):'')+'.png'}
 function cardBlob(){return new Promise(r=>{drawCard();cc.toBlob(b=>r(b),'image/png')})}
 const canFiles=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'a.png',{type:'image/png'})]}))}catch(e){return false}})();
-if(canFiles)fetch('a/poster.jpg').then(r=>r.blob()).then(b=>{posterFile=new File([b],'Poster Pra-Natal GESBA Victory.jpg',{type:'image/jpeg'})}).catch(()=>{});
+if(canFiles)fetch('a/poster-hq.jpg').then(r=>r.blob()).then(b=>{posterFile=new File([b],'Poster Pra-Natal GESBA Victory.jpg',{type:'image/jpeg'})}).catch(()=>{});
 $('cDl').hidden=false;$('cHint').textContent='Pratinjau kartu';
 if(!canFiles)$('cNote').textContent='Di perangkat ini gambar tidak bisa dikirim langsung. Unduh kartunya, lalu lampirkan di chat atau postingan.';
 $('cDl').addEventListener('click',async()=>{const b=await cardBlob();if(!b)return;
