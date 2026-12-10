@@ -798,7 +798,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('thm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.t;
   document.querySelectorAll('#thm button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));queue()});
 function cardText(){const to=$('cTo').value.trim(),from=$('cFrom').value.trim();
-  return (to?'Untuk '+to+',\n':'')+$('cMsg').value.trim()+(from?'\n\nDengan kasih, '+from:'')+'\n\nUndangan Ibadah Perayaan Pra-Natal GESBA "Victory" Wulurmaatus, Minggu 20 Desember 2026: '+LINK}
+  return (to?'Untuk '+to+',\n':'')+$('cMsg').value.trim()+(from?'\n\nDengan kasih, '+from:'')}
 function shareLinks(){$('cWa').href='https://wa.me/?text='+encodeURIComponent(cardText());
   $('cFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(LINK)+'&quote='+encodeURIComponent($('cMsg').value.trim())}
 shareLinks();cnt();
