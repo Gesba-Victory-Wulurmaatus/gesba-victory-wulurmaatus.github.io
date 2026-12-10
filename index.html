@@ -592,6 +592,14 @@ function askMotion(){
     b+='<circle class="bl" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(1.6+Math.random()*1.4).toFixed(1)+'" style="animation-delay:'+dl+'s,'+(+dl+.5+Math.random()).toFixed(2)+'s"/>'}
   $('lbul').innerHTML=b})();
 
+/* dorongan halus agar tamu tahu bisa digeser */
+let touched=false,nudged=false,nudging=false;
+['touchstart','wheel','keydown'].forEach(ev=>addEventListener(ev,()=>{touched=true},{passive:true}));
+function nudge(){if(nudged||touched||scrollY>30||reduce)return;nudged=true;nudging=true;
+  const D=Math.min(170,innerHeight*.2),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const run=(from,to,ms,done)=>{const t0=performance.now();(function f(n){if(touched){nudging=false;return}const k=Math.min(1,(n-t0)/ms);scrollTo(0,from+(to-from)*ease(k));if(k<1)requestAnimationFrame(f);else done&&done()})(t0)};
+  run(0,D,900,()=>setTimeout(()=>run(D,0,900,()=>{nudging=false}),550))}
+
 /* amplop */
 $('open').addEventListener('click',()=>{
   try{const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;
@@ -601,10 +609,10 @@ $('open').addEventListener('click',()=>{
   setTimeout(()=>w.classList.add('under'),1050);
   setTimeout(()=>{$('cover').classList.add('gone');document.body.classList.remove('locked');
     mus.classList.add('on');hero.classList.add('go');window.scrollTo(0,0);
-    setTimeout(()=>hero.classList.add('done'),10000)},2900);
+    touched=false;setTimeout(()=>hero.classList.add('done'),10000);setTimeout(nudge,10400)},2900);
 });
 $('skip').addEventListener('click',()=>{
-  hero.classList.add('done');
+  hero.classList.add('done');touched=false;setTimeout(nudge,1400);
   hero.getAnimations({subtree:true}).forEach(a=>{const t=a.effect.getComputedTiming();
     if(t.iterations===Infinity){if((a.currentTime||0)<t.delay)a.currentTime=t.delay}else a.finish()});
 });
@@ -626,7 +634,7 @@ function par(n){
   requestAnimationFrame(par)}
 if(!reduce)requestAnimationFrame(par);
 
-addEventListener('scroll',()=>{if(scrollY>40)$('hint').classList.add('hide')},{passive:true});
+addEventListener('scroll',()=>{if(scrollY>40&&!nudging)$('hint').classList.add('hide')},{passive:true});
 /* muncul saat digulir */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
