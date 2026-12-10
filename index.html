@@ -692,18 +692,16 @@ const ct=setInterval(tick,1000);tick();
 
 /* bagikan */
 const LINK=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://gesba-victory-wulurmaatus.github.io/');
-const MSG='Shalom! Dengan sukacita kami mengundang Bapak/Ibu/Saudara/i ke Ibadah Perayaan Pra-Natal GESBA "Victory" Wulurmaatus, Minggu, 20 Desember 2026, pukul 15.00 WITA. "Kamu adalah terang dunia" (Matius 5:14a). Lihat undangannya di sini:';
-$('shWa').href='https://wa.me/?text='+encodeURIComponent(MSG+' '+LINK);
-
-$('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(LINK);
-
+const PURL=new URL('a/poster.jpg',LINK).href;
+$('shWa').href='https://wa.me/?text='+encodeURIComponent(PURL);
+$('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(PURL);
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),4500)}
-$('shIg').addEventListener('click',async e=>{
-  if(canFiles&&posterFile){e.preventDefault();try{await navigator.share({files:[posterFile],text:MSG+' '+LINK});return}catch(err){if(err&&err.name==='AbortError')return}}
-
-  const txt=MSG+' '+LINK,fail=()=>toast('Buka Instagram, lalu tempel link undangan: '+LINK);
-  try{navigator.clipboard.writeText(txt).then(()=>toast('Teks dan link undangan sudah disalin. Tempel di Story atau DM Instagram.'),fail)}catch(e){fail()}
-});
+async function sharePoster(e,fallback){
+  if(canFiles&&posterFile){e.preventDefault();try{await navigator.share({files:[posterFile]})}catch(err){if(err&&err.name!=='AbortError')toast('Gagal membagikan. Unduh posternya lalu kirim manual.')}return}
+  fallback&&fallback()}
+$('shWa').addEventListener('click',e=>sharePoster(e));
+$('shFb').addEventListener('click',e=>sharePoster(e));
+$('shIg').addEventListener('click',e=>sharePoster(e,()=>{e.preventDefault();toast('Unduh posternya dulu, lalu unggah di Story atau postingan Instagram.')}));
 
 /* debu emas */
 const cv=$('dust'),dx=cv.getContext('2d');let W,H,P=[],S=[];
