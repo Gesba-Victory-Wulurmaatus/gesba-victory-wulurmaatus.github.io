@@ -47,7 +47,7 @@ img{display:block;max-width:100%}
 .cvw{--w:min(84vw,400px);display:grid;justify-items:center;gap:18px;animation:rise 1.4s .2s both}
 .head{display:grid;gap:4px;margin-bottom:calc(var(--w) * .68 * .5)}
 .head small{font-style:italic;color:var(--dim);font-size:17px}
-.head .sc{font-family:"Pinyon Script",cursive;color:var(--gold);font-size:clamp(32px,8vw,42px);line-height:1.1}
+.head .sc{font-family:"Pinyon Script",cursive;color:var(--gold);font-size:clamp(28px,7.4vw,42px);line-height:1.15;max-width:calc(100vw - 56px);text-wrap:balance}
 .env{position:relative;width:var(--w);aspect-ratio:100/68;perspective:1400px;filter:drop-shadow(0 26px 40px rgba(0,0,0,.65))}
 .env>*{position:absolute;inset:0}
 .back{border-radius:6px;background:linear-gradient(#1c1108,#2b1b0c);box-shadow:inset 0 0 0 1px rgba(217,180,106,.35)}
@@ -643,11 +643,9 @@ const ct=setInterval(tick,1000);tick();
 const LINK=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://gesba-victory-wulurmaatus.github.io/');
 const MSG='Shalom! Dengan sukacita kami mengundang Bapak/Ibu/Saudara/i ke Ibadah Perayaan Pra-Natal GESBA "Victory" Wulurmaatus, Minggu, 20 Desember 2026, pukul 17.00 WITA. "Kamu adalah terang dunia" (Matius 5:14a). Lihat undangannya di sini:';
 $('shWa').href='https://wa.me/?text='+encodeURIComponent(MSG+' '+LINK);
-$('shWa').addEventListener('click',async e=>{if(!(canFiles&&posterFile))return;e.preventDefault();
-  try{await navigator.share({files:[posterFile],text:MSG+' '+LINK})}catch(err){if(err&&err.name!=='AbortError')window.location.href=$('shWa').href}});
+
 $('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(LINK);
-$('shFb').addEventListener('click',async e=>{if(!(canFiles&&posterFile))return;e.preventDefault();
-  try{await navigator.share({files:[posterFile],text:MSG+' '+LINK})}catch(err){if(err&&err.name!=='AbortError')window.location.href=$('shFb').href}});
+
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),4500)}
 $('shIg').addEventListener('click',async e=>{
   if(canFiles&&posterFile){e.preventDefault();try{await navigator.share({files:[posterFile],text:MSG+' '+LINK});return}catch(err){if(err&&err.name==='AbortError')return}}
