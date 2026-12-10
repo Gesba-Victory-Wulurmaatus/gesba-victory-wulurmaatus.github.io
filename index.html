@@ -132,11 +132,12 @@ img{display:block;max-width:100%}
 
 
 <style>
-.hero{position:relative;height:100svh;min-height:500px;overflow:hidden;background:#000;perspective:900px;perspective-origin:50% 45%}
-.scene{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(var(--x,0) * 6deg)) rotateX(calc(var(--y,0) * -5deg))}
+.hero{position:relative;height:100svh;min-height:500px;overflow:hidden;background:#000;perspective:700px;perspective-origin:50% 45%}
+.scene{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(var(--x,0) * 11deg)) rotateX(calc(var(--y,0) * -8deg))}
 .ly{position:absolute;transform:translate3d(0,calc(var(--p,0) * var(--d) * -160px),var(--z)) scale(var(--s));will-change:transform}
 .ly>img{display:block;width:100%;height:auto;opacity:0}
-.w-sky{inset:-22%}
+.w-sky{inset:-30%}
+.w-bau{inset:0;pointer-events:none}
 .sky{position:absolute;inset:0;background:url(a/rays.webp) 50% 18%/cover no-repeat;opacity:0}
 .w-jesus{left:0;right:0;margin-inline:auto;top:11svh;width:min(84vw,calc(64svh * 426 / 603))}
 .w-logo{left:0;right:0;margin-inline:auto;top:max(22px,3.5svh);width:min(34vw,210px)}
@@ -232,12 +233,17 @@ img{display:block;max-width:100%}
 </style>
 <section class="hero E" id="hero">
   <div class="scene">
-    <div class="ly w-sky" style="--d:.1;--z:-320px;--s:1.36"><div class="sky"></div></div>
-    <div class="ly w-jesus" style="--d:.35;--z:-60px;--s:1.067"><img class="a-jesus" src="a/jesus.webp" alt="Yesus Kristus dalam cahaya"></div>
-    <div class="ly w-fl1" style="--d:.2;--z:-180px;--s:1.2"><img class="a-fl" src="a/flake.webp" alt=""></div>
-    <div class="ly w-fl2" style="--d:.2;--z:-200px;--s:1.22"><img class="a-fl" src="a/flake.webp" alt=""></div>
-    <div class="ly w-logo" style="--d:.25;--z:40px;--s:.956"><img class="a-logo" src="a/logo.webp" alt="GESBA Victory Wulurmaatus"></div>
-    <div class="ly w-title" style="--d:.6;--z:90px;--s:.9">
+    <div class="ly w-sky" style="--d:.1;--z:-600px;--s:1.857"><div class="sky"></div></div>
+    <div class="ly w-jesus" style="--d:.35;--z:-150px;--s:1.214"><img class="a-jesus" src="a/jesus.webp" alt="Yesus Kristus dalam cahaya"></div>
+    <div class="ly w-fl1" style="--d:.2;--z:-380px;--s:1.543"><img class="a-fl" src="a/flake.webp" alt=""></div>
+    <div class="ly w-fl2" style="--d:.2;--z:-420px;--s:1.6"><img class="a-fl" src="a/flake.webp" alt=""></div>
+    <div class="ly w-bau" style="--d:.8;--z:240px;--s:.657">
+    <div class="bau b1" style="--dl:5.4s"><svg viewBox="0 0 60 154" aria-hidden="true"><defs><radialGradient id="bgb1" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#e8505a"/><stop offset=".55" stop-color="#a3141f"/><stop offset="1" stop-color="#4c060c"/></radialGradient></defs><line x1="30" y1="0" x2="30" y2="90" stroke="#d9b46a" stroke-width="1"/><rect x="24" y="90" width="12" height="8" rx="2" fill="#c9a050"/><circle cx="30" cy="124" r="26" fill="url(#bgb1)"/><path d="M8 120q22 9 44 0" stroke="#f6dc9a" stroke-width="1.4" fill="none" opacity=".7"/><ellipse cx="21" cy="114" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(30 21 114)"/></svg></div>
+    <div class="bau b2" style="--dl:5.7s"><svg viewBox="0 0 60 108" aria-hidden="true"><defs><radialGradient id="bgb2" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fff1c4"/><stop offset=".55" stop-color="#d9a648"/><stop offset="1" stop-color="#6b4512"/></radialGradient></defs><line x1="30" y1="0" x2="30" y2="44" stroke="#d9b46a" stroke-width="1"/><rect x="24" y="44" width="12" height="8" rx="2" fill="#c9a050"/><circle cx="30" cy="78" r="26" fill="url(#bgb2)"/><path d="M8 74q22 9 44 0" stroke="#f6dc9a" stroke-width="1.4" fill="none" opacity=".7"/><ellipse cx="21" cy="68" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(30 21 68)"/></svg></div>
+    <div class="bau b3" style="--dl:6.0s"><svg viewBox="0 0 60 194" aria-hidden="true"><defs><radialGradient id="bgb3" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#f5d38a"/><stop offset=".55" stop-color="#b07a2c"/><stop offset="1" stop-color="#4a2c08"/></radialGradient></defs><line x1="30" y1="0" x2="30" y2="130" stroke="#d9b46a" stroke-width="1"/><rect x="24" y="130" width="12" height="8" rx="2" fill="#c9a050"/><circle cx="30" cy="164" r="26" fill="url(#bgb3)"/><path d="M8 160q22 9 44 0" stroke="#f6dc9a" stroke-width="1.4" fill="none" opacity=".7"/><ellipse cx="21" cy="154" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(30 21 154)"/></svg></div>
+    </div>
+    <div class="ly w-logo" style="--d:.25;--z:60px;--s:.914"><img class="a-logo" src="a/logo.webp" alt="GESBA Victory Wulurmaatus"></div>
+    <div class="ly w-title" style="--d:.6;--z:180px;--s:.743">
       <div class="tbox" role="img" aria-label="Kamu adalah Terang Dunia, Matius 5:14a">
         <img class="i-glow" src="a/terang.webp" alt="">
         <img class="i-terang" src="a/terang.webp" alt="">
@@ -259,9 +265,6 @@ img{display:block;max-width:100%}
     <path class="ls" d="M100 12l4.6 12.4 13.2.6-10.4 8.2 3.6 12.8L100 38.6 89 46l3.6-12.8L82.2 25l13.2-.6z" fill="#fff6d8" style="stroke:none;stroke-dasharray:none"/></g>
   </svg>
   <div class="spark"></div>
-  <div class="bau b1" style="--dl:5.4s"><svg viewBox="0 0 60 154" aria-hidden="true"><defs><radialGradient id="bgb1" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#e8505a"/><stop offset=".55" stop-color="#a3141f"/><stop offset="1" stop-color="#4c060c"/></radialGradient></defs><line x1="30" y1="0" x2="30" y2="90" stroke="#d9b46a" stroke-width="1"/><rect x="24" y="90" width="12" height="8" rx="2" fill="#c9a050"/><circle cx="30" cy="124" r="26" fill="url(#bgb1)"/><path d="M8 120q22 9 44 0" stroke="#f6dc9a" stroke-width="1.4" fill="none" opacity=".7"/><ellipse cx="21" cy="114" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(30 21 114)"/></svg></div>
-  <div class="bau b2" style="--dl:5.7s"><svg viewBox="0 0 60 108" aria-hidden="true"><defs><radialGradient id="bgb2" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fff1c4"/><stop offset=".55" stop-color="#d9a648"/><stop offset="1" stop-color="#6b4512"/></radialGradient></defs><line x1="30" y1="0" x2="30" y2="44" stroke="#d9b46a" stroke-width="1"/><rect x="24" y="44" width="12" height="8" rx="2" fill="#c9a050"/><circle cx="30" cy="78" r="26" fill="url(#bgb2)"/><path d="M8 74q22 9 44 0" stroke="#f6dc9a" stroke-width="1.4" fill="none" opacity=".7"/><ellipse cx="21" cy="68" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(30 21 68)"/></svg></div>
-  <div class="bau b3" style="--dl:6.0s"><svg viewBox="0 0 60 194" aria-hidden="true"><defs><radialGradient id="bgb3" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#f5d38a"/><stop offset=".55" stop-color="#b07a2c"/><stop offset="1" stop-color="#4a2c08"/></radialGradient></defs><line x1="30" y1="0" x2="30" y2="130" stroke="#d9b46a" stroke-width="1"/><rect x="24" y="130" width="12" height="8" rx="2" fill="#c9a050"/><circle cx="30" cy="164" r="26" fill="url(#bgb3)"/><path d="M8 160q22 9 44 0" stroke="#f6dc9a" stroke-width="1.4" fill="none" opacity=".7"/><ellipse cx="21" cy="154" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(30 21 154)"/></svg></div>
   <div class="dv"><p>“Kamu adalah terang dunia.”</p><cite>MATIUS 5:14A</cite></div>
   <button class="skip" id="skip" type="button">Lewati</button>
   <div class="hint" id="hint" aria-hidden="true"><span>Geser ke bawah</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
@@ -579,7 +582,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!aud.pause
 /* sensor gerak HP (dipakai bila browser mengizinkan) */
 let gyro=null,gT=-1e9,b0=null;
 function onOri(e){if(e.gamma==null)return;if(b0==null)b0=e.beta;
-  gyro={x:Math.max(-1,Math.min(1,e.gamma/22)),y:Math.max(-1,Math.min(1,(e.beta-b0)/22))};gT=performance.now()}
+  gyro={x:Math.max(-1,Math.min(1,e.gamma/16)),y:Math.max(-1,Math.min(1,(e.beta-b0)/16))};gT=performance.now()}
 function askMotion(){
   try{const D=window.DeviceOrientationEvent;
     if(D&&typeof D.requestPermission==='function'){D.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',onOri)}).catch(()=>{})}
@@ -627,7 +630,7 @@ pf.addEventListener('pointermove',e=>{const r=pf.getBoundingClientRect();pf.styl
 pf.addEventListener('pointerleave',()=>{pf.style.setProperty('--tx',0);pf.style.setProperty('--ty',0)});
 function par(n){
   if(n-gT<600&&gyro){tx=gyro.x;ty=gyro.y}
-  else if(n-last>2500){tx=Math.sin(n/4200)*.55;ty=Math.cos(n/5600)*.4}
+  else if(n-last>2500){tx=Math.sin(n/3800)*.85;ty=Math.cos(n/5000)*.6}
   cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;
   const p=Math.min(1.3,scrollY/innerHeight);
   if(p<1.25){hero.style.setProperty('--x',cx.toFixed(4));hero.style.setProperty('--y',cy.toFixed(4));hero.style.setProperty('--p',p.toFixed(4))}
