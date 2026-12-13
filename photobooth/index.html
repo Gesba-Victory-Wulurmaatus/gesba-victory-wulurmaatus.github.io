@@ -416,7 +416,7 @@ const GRIP=t=>Math.max(170,450-t.foot);
 const SH=2700;const stripH=()=>SH;
 function layout(th=theme,n=N){const t=TPL[th],ph=Math.round((SH-t.head-t.foot-GRIP(t)-(n-1)*t.gap)/n);return{head:t.head,gap:t.gap,foot:t.foot,ph,H:SH,y:i=>t.head+i*(ph+t.gap)}}
 const slotCache=new Map();function slotImg(i,ph){const k=fx+i+'_'+ph;if(!slotCache.has(k))slotCache.set(k,cropTo(applyFx(shots[i],i),PW,ph));return slotCache.get(k)}
-function cropTo(img,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const s=Math.max(w/img.width,h/img.height);c.getContext('2d').drawImage(img,(w-img.width*s)/2,(h-img.height*s)/2,img.width*s,img.height*s);return c}
+function cropTo(img,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const s=Math.max(w/img.width,h/img.height);c.getContext('2d').drawImage(img,(w-img.width*s)/2,(h-img.height*s)*.3,img.width*s,img.height*s);return c}
 async function fontsReady(){await Promise.all(['rays','kamu','adalah','terang','dunia','matius','flake'].map(async k=>{PIMG[k]=PIMG[k]||await ld('../a/'+k+'.webp')}));await Promise.all(Object.values(LOGO).map(v=>logoTinted(v)));await Promise.all(['100px "Pinyon Script"','italic 30px "Cormorant Garamond"','600 30px "Cormorant Garamond"','30px "Bebas Neue"','20px "Share Tech Mono"'].map(f=>document.fonts.load(f))).catch(()=>{})}
 /* holes=true: area foto dilubangi (untuk video, foto bergerak diisi dari belakang) */
 function drawStrip(holes=false,imgs=null){const t=TPL[theme],L=layout(),c=document.createElement('canvas');c.width=W;c.height=L.H;const g=c.getContext('2d');
@@ -576,7 +576,7 @@ async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);
 
 /* ---- video strip: foto bergerak di dalam strip ---- */
 function pickMime(){for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return''}
-function drawCover(g,img,x,y,w,h,z=1){const s=Math.max(w/img.width,h/img.height)*z,dw=img.width*s,dh=img.height*s;g.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
+function drawCover(g,img,x,y,w,h,z=1){const s=Math.max(w/img.width,h/img.height)*z,dw=img.width*s,dh=img.height*s;g.drawImage(img,x+(w-dw)/2,y+(h-dh)*.3,dw,dh)}
 /* frame klip ber-timestamp → putar sesuai waktu nyata, bolak-balik (boomerang) */
 function clipAt(fr,t){const D=fr[fr.length-1].t||.001,P=2*D;let u=t%P;if(u>D)u=P-u;let lo=0,hi=fr.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(fr[m].t<=u)lo=m;else hi=m-1}return fr[lo].c}
 async function songBuffer(dur,sr){const r=await fetch('../a/lagu.mp3');const buf=await r.arrayBuffer();const oc=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
