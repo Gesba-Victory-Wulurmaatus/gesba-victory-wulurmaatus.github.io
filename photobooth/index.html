@@ -586,7 +586,7 @@ function pickMime(){for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','vid
 function drawCover(g,img,x,y,w,h,z=1){const s=Math.max(w/img.width,h/img.height)*z,dw=img.width*s,dh=img.height*s;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(img,x+(w-dw)/2,y+(h-dh)*.3,dw,dh);g.restore()}
 /* frame klip ber-timestamp → putar sesuai waktu nyata, bolak-balik (boomerang) */
 function clipAt(fr,t){const D=fr[fr.length-1].t||.001,P=2*D;let u=t%P;if(u>D)u=P-u;let lo=0,hi=fr.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(fr[m].t<=u)lo=m;else hi=m-1}return fr[lo].c}
-async function songBuffer(dur,sr){const r=await fetch('../a/lagu.mp3');const buf=await r.arrayBuffer();const oc=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
+async function songBuffer(dur,sr){const r=await fetch('lagu-pb.mp3');const buf=await r.arrayBuffer();const oc=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
   const ab=await new Promise((res,rej)=>oc.decodeAudioData(buf,res,rej));const src=oc.createBufferSource(),gn=oc.createGain();src.buffer=ab;
   gn.gain.setValueAtTime(0,0);gn.gain.linearRampToValueAtTime(.6,.4);gn.gain.setValueAtTime(.6,Math.max(.5,dur-1));gn.gain.linearRampToValueAtTime(0,dur);src.connect(gn);gn.connect(oc.destination);src.start(0);return oc.startRendering()}
 /* encode offline frame demi frame (WebCodecs): hasil mulus, tidak tergantung kecepatan HP */
@@ -641,7 +641,7 @@ async function makeVideo(my){
   if(blob==='stop'||!alive())return;
   if(!blob){/* cadangan: rekam real-time */recMode=true;
     const AC=window.AudioContext||window.webkitAudioContext;actx=actx||new AC();const ac=actx,dest=ac.createMediaStreamDestination();try{await ac.resume()}catch(e){}
-    try{const buf=await (await fetch('../a/lagu.mp3')).arrayBuffer(),ab=await new Promise((res,rej)=>ac.decodeAudioData(buf,res,rej)),src=ac.createBufferSource(),gn=ac.createGain();src.buffer=ab;
+    try{const buf=await (await fetch('lagu-pb.mp3')).arrayBuffer(),ab=await new Promise((res,rej)=>ac.decodeAudioData(buf,res,rej)),src=ac.createBufferSource(),gn=ac.createGain();src.buffer=ab;
       gn.gain.setValueAtTime(0,ac.currentTime);gn.gain.linearRampToValueAtTime(.6,ac.currentTime+.4);gn.gain.setValueAtTime(.6,ac.currentTime+DUR-1);gn.gain.linearRampToValueAtTime(0,ac.currentTime+DUR);src.connect(gn);gn.connect(dest);src.start()}catch(e){}
     const vs=c.captureStream(30),stream=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);
     const mime=pickMime(),recd=[],mr=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:12e6}:{});mr.ondataavailable=e=>{if(e.data&&e.data.size)recd.push(e.data)};
