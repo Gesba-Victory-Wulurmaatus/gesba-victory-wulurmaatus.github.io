@@ -576,7 +576,7 @@ async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);
 
 /* ---- video strip: foto bergerak di dalam strip ---- */
 function pickMime(){for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return''}
-function drawCover(g,img,x,y,w,h,z=1){const s=Math.max(w/img.width,h/img.height)*z,dw=img.width*s,dh=img.height*s;g.drawImage(img,x+(w-dw)/2,y+(h-dh)*.3,dw,dh)}
+function drawCover(g,img,x,y,w,h,z=1){const s=Math.max(w/img.width,h/img.height)*z,dw=img.width*s,dh=img.height*s;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(img,x+(w-dw)/2,y+(h-dh)*.3,dw,dh);g.restore()}
 /* frame klip ber-timestamp → putar sesuai waktu nyata, bolak-balik (boomerang) */
 function clipAt(fr,t){const D=fr[fr.length-1].t||.001,P=2*D;let u=t%P;if(u>D)u=P-u;let lo=0,hi=fr.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(fr[m].t<=u)lo=m;else hi=m-1}return fr[lo].c}
 async function songBuffer(dur,sr){const r=await fetch('../a/lagu.mp3');const buf=await r.arrayBuffer();const oc=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
