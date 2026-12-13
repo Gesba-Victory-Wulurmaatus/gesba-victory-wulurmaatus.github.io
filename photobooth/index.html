@@ -82,8 +82,8 @@ section[hidden]{display:none}
 .opt{appearance:none;flex:none;border:1px solid var(--line);background:#100b06;border-radius:12px;padding:6px;width:78px;cursor:pointer;display:grid;gap:6px;justify-items:center;font-size:12px;color:var(--dim)}
 .opt[aria-pressed=true]{border-color:var(--gold);color:var(--ink);box-shadow:0 0 0 1px var(--gold)}
 .sw{width:100%;aspect-ratio:3/4;border-radius:7px;background-size:cover;background-position:center}
-.emos{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
-.emo{appearance:none;border:0;background:#100b06;border-radius:10px;font-size:24px;line-height:1;min-height:42px;cursor:pointer;padding:0}
+.emos{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:236px;overflow-y:auto;padding:2px}
+.emo{appearance:none;border:0;background:#1c140c;border-radius:12px;aspect-ratio:1;cursor:pointer;padding:6px;display:grid;place-items:center}.emo img{width:100%;height:100%;object-fit:contain}.emo:active{transform:scale(.92)}
 .selbar{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--dim)}
 .selbar input{flex:1;accent-color:#e0bd74}
 .selbar button{appearance:none;border:1px solid #a33;background:transparent;color:#ff8f8f;border-radius:999px;padding:6px 12px;cursor:pointer}
@@ -143,7 +143,7 @@ section[hidden]{display:none}
   <div class="panel" id="p_tpl" role="tabpanel"><div class="opts" id="themes"></div></div>
   <div class="panel" id="p_fx" role="tabpanel" hidden><div class="opts" id="fx"></div></div>
   <div class="panel" id="p_st" role="tabpanel" hidden><div class="emos" id="emos"></div>
-    <div class="selbar" id="selbar" hidden><span>Ukuran</span><input type="range" id="esize" min="50" max="360" value="130" aria-label="Ukuran stiker"><button type="button" id="edel">Hapus</button></div>
+    <div class="selbar" id="selbar" hidden><span>Ukuran</span><input type="range" id="esize" min="60" max="520" value="190" aria-label="Ukuran stiker"><button type="button" id="edel">Hapus</button></div>
     <p class="hint">Ketuk stiker untuk menempel. Geser untuk pindah. Atur besar-kecil dengan garis di atas.</p></div>
   <div class="bar"><div><button class="btn" id="again" type="button">Ulangi</button><button class="btn pri" id="toSave" type="button">Selesai</button></div></div>
 </section>
@@ -588,17 +588,20 @@ function pick(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest
 pick('themes',async v=>{theme=v;fx=TPL[v].fx||'asli';[...$('fx').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===fx?'true':'false'));const b=$('fx').querySelector(`[data-v="${fx}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'center'});await rebuild()});
 pick('fx',async v=>{fx=v;await rebuild()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));['tpl','fx','st'].forEach(k=>$('p_'+k).hidden=k!==b.dataset.t)});
-const EM=['🎄','✨','⭐','🌟','🎁','❄️','⛄','🔔','🕯️','🦌','🎅','🤶','😇','🥳','😍','🤩','😎','🫶','💛','❤️','🙏','🎉','💫','🍪'];
-$('emos').innerHTML=EM.map(e=>`<button class="emo" type="button" aria-label="Tempel ${e}">${e}</button>`).join('');
-$('emos').addEventListener('click',e=>{const b=e.target.closest('.emo');if(!b)return;const n=emos.length,L=layout();
-  emos.push({ch:b.textContent,x:PX+PW*(.2+.3*(n%3)),y:L.y(Math.floor(n/3)%N)+L.ph*.25,s:130,r:0});sel=emos.length-1;syncSel();render()});
+/* stiker doodle Natal (gambar, bukan emoji) */
+const STK=[...Array(61)].map((_,i)=>'stk/s'+String(i+1).padStart(2,'0')+'.webp'),STKI={};
+const stkImg=src=>STKI[src]||(STKI[src]=ld(src));
+$('emos').innerHTML=STK.map((src,i)=>`<button class="emo" type="button" data-s="${src}" aria-label="Tempel stiker ${i+1}"><img src="${src}" alt="" loading="lazy"></button>`).join('');
+$('emos').addEventListener('click',async e=>{const b=e.target.closest('.emo');if(!b)return;const im=await stkImg(b.dataset.s);if(!im)return;const n=emos.length,L=layout();
+  emos.push({img:im,x:PX+PW*(.18+.32*(n%3)),y:L.y(Math.floor(n/3)%N)+L.ph*.28,s:190,r:(n%2?.12:-.1)});sel=emos.length-1;syncSel();render()});
 function syncSel(){$('selbar').hidden=sel<0;if(sel>=0)$('esize').value=emos[sel].s}
 $('esize').oninput=e=>{if(sel>=0){emos[sel].s=+e.target.value;render()}};
 $('edel').onclick=()=>{if(sel>=0){emos.splice(sel,1);sel=-1;syncSel();render()}};
 const cv=$('cv'),cg=cv.getContext('2d');let base=null;
-function drawEmos(g,withSel){emos.forEach((m,i)=>{g.save();g.translate(m.x,m.y);g.rotate(m.r);g.font=`${m.s}px ${EMF}`;g.textAlign='center';g.textBaseline='middle';
-  g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;g.shadowOffsetY=4;g.fillText(m.ch,0,0);g.restore();
-  if(withSel&&i===sel){g.save();g.strokeStyle='#fff';g.lineWidth=4;g.setLineDash([12,10]);g.beginPath();g.arc(m.x,m.y,m.s*.62,0,7);g.stroke();g.restore()}})}
+function drawEmos(g,withSel){emos.forEach((m,i)=>{g.save();g.translate(m.x,m.y);g.rotate(m.r);
+  if(m.img){const k=m.s/Math.max(m.img.width,m.img.height);g.imageSmoothingQuality='high';g.drawImage(m.img,-m.img.width*k/2,-m.img.height*k/2,m.img.width*k,m.img.height*k)}
+  else{g.font=`${m.s}px ${EMF}`;g.textAlign='center';g.textBaseline='middle';g.fillText(m.ch,0,0)}g.restore();
+  if(withSel&&i===sel){g.save();g.strokeStyle='#fff';g.lineWidth=4;g.setLineDash([12,10]);g.beginPath();g.arc(m.x,m.y,m.s*.6,0,7);g.stroke();g.restore()}})}
 function render(){if(!base)return;cv.width=W;cv.height=base.height;cg.drawImage(base,0,0);drawEmos(cg,true)}
 const toC=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
 const pts=new Map();let drag=null,pinch=null;
@@ -607,7 +610,7 @@ $('pv').addEventListener('pointerdown',e=>{const p=toC(e);pts.set(e.pointerId,p)
     sel=hit;syncSel();render();if(hit>=0)drag={dx:p.x-emos[hit].x,dy:p.y-emos[hit].y}}
   else if(pts.size===2&&sel>=0){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),an:Math.atan2(b.y-a.y,b.x-a.x),s:emos[sel].s,r:emos[sel].r};drag=null}});
 $('pv').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=toC(e);pts.set(e.pointerId,p);
-  if(pinch&&pts.size===2&&sel>=0){const[a,b]=[...pts.values()],m=emos[sel];m.s=Math.max(50,Math.min(360,pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));m.r=pinch.r+Math.atan2(b.y-a.y,b.x-a.x)-pinch.an;$('esize').value=m.s;render()}
+  if(pinch&&pts.size===2&&sel>=0){const[a,b]=[...pts.values()],m=emos[sel];m.s=Math.max(60,Math.min(520,pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));m.r=pinch.r+Math.atan2(b.y-a.y,b.x-a.x)-pinch.an;$('esize').value=m.s;render()}
   else if(drag&&sel>=0){emos[sel].x=p.x-drag.dx;emos[sel].y=p.y-drag.dy;render()}});
 ['pointerup','pointercancel'].forEach(ev=>$('pv').addEventListener(ev,e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null}));
 async function rebuild(){await fontsReady();base=drawStrip();render()}
