@@ -99,7 +99,7 @@ section[hidden]{display:none}
 .bgb img{width:100%;height:100%;object-fit:cover;display:block}
 .bgb[aria-pressed=true]{border-color:var(--gold)}
 .out{position:relative;display:grid;place-items:center;min-height:min(44svh,460px)}
-.out img,.out video{max-height:min(44svh,460px);max-width:100%;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.6);display:block}
+.out img,.out video,.out canvas{max-height:min(44svh,460px);max-width:100%;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.6);display:block}
 .busy{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;background:rgba(11,8,5,.72);border-radius:12px;font-size:13px;color:var(--ink)}
 .prog{width:60%;height:6px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b58a3e,#ffe7a8)}
@@ -148,7 +148,7 @@ section[hidden]{display:none}
 <section id="sSave" hidden>
   <button class="link" id="backEdit" type="button" style="padding:0;margin:-4px 0 -4px">‹ Kembali ke edit</button>
   <div class="seg" id="kind"><button type="button" data-v="foto" aria-pressed="true">Foto</button><button type="button" data-v="video" aria-pressed="false">Video strip</button></div>
-  <div class="out" id="out"><img id="outImg" alt="Pratinjau hasil"><video id="outVid" playsinline loop muted hidden></video><div class="busy" id="busy" hidden><span id="busyTxt">Menyiapkan…</span><div class="prog"><i id="progBar"></i></div></div></div>
+  <div class="out" id="out"><img id="outImg" alt="Pratinjau hasil"><canvas id="outCv" hidden></canvas><video id="outVid" playsinline loop muted hidden></video><div class="busy" id="busy" hidden><span id="busyTxt">Menyiapkan…</span><div class="prog"><i id="progBar"></i></div></div></div>
   <div><p class="lbl">Format</p><div class="fmts" id="fmts" role="radiogroup">
     <button class="fmt" type="button" role="radio" data-v="strip" aria-checked="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="2.5" width="8" height="19" rx="1"/><path d="M9.5 5h5v3.5h-5zM9.5 10.2h5v3.5h-5zM9.5 15.4h5v3.5h-5z"/></svg></span><span><b>Strip</b><small>File strip utuh, pas untuk dicetak</small></span><span class="rd"></span></button>
     <button class="fmt" type="button" role="radio" data-v="kota" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3.5h6v10H9zM10 13.5c-1 1.5-1.5 3-1 5 .4 1.6 1.8 2.5 3.4 2.5H14c1.8 0 3-1.4 3-3.2v-3.3"/></svg></span><span><b>Dipegang · city view</b><small>Story 9:16, strip dipegang di suasana kota malam</small></span><span class="rd"></span></button>
@@ -469,9 +469,9 @@ $('pv').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const
   else if(drag&&sel>=0){emos[sel].x=p.x-drag.dx;emos[sel].y=p.y-drag.dy;render()}});
 ['pointerup','pointercancel'].forEach(ev=>$('pv').addEventListener(ev,e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null}));
 async function rebuild(){await fontsReady();base=drawStrip();render()}
-async function openEditor(){emos=[];sel=-1;syncSel();fxCache.clear();slotCache.clear();await rebuild();paintFx();show('sEdit')}
+async function openEditor(){emos=[];sel=-1;syncSel();fxCache.clear();slotCache.clear();clipCache.clear();await rebuild();paintFx();show('sEdit')}
 $('again').onclick=()=>{if(!confirm('Foto ulang semua pose? Hasil edit sekarang akan hilang.'))return;shots=[];clips=[];show('sStart')};
-$('backEdit').onclick=()=>{vidJob++;ver++;setBusy(null);try{$('outVid').pause()}catch(e){}show('sEdit')};
+$('backEdit').onclick=()=>{vidJob++;ver++;stopLive();setBusy(null);try{$('outVid').pause()}catch(e){}show('sEdit')};
 $('toSave').onclick=()=>{sel=-1;syncSel();render();show('sSave');paintBgs();refresh()};
 
 /* ============ adegan (komposisi 9:16) ============ */
@@ -560,11 +560,13 @@ function paintBgs(){if(fmt==='strip'){$('bgBox').hidden=true;return}$('bgBox').h
   $('bgs').innerHTML=BG[fmt].map(k=>`<button type="button" class="bgb" data-k="${k}" aria-pressed="${bgSel[fmt]===k}" aria-label="Latar ${k}"><img src="bg/t/${k}.jpg" alt="" loading="lazy"></button>`).join('')}
 $('bgs').addEventListener('click',e=>{const b=e.target.closest('.bgb');if(!b)return;bgSel[fmt]=b.dataset.k;[...$('bgs').children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));refresh()});
 let outBlob=null,outName='',ver=0,vidJob=0;
-const canRec=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
+const canRec=!!(window.VideoEncoder||(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream));
 function setBusy(t,p){$('busy').hidden=t==null;if(t!=null){$('busyTxt').textContent=t;$('progBar').style.width=(p||0)+'%'}}
-function setActions(ready){$('dl').disabled=$('share').disabled=!ready}
-async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);
+function setActions(ready,p){$('dl').disabled=$('share').disabled=!ready;$('dl').textContent=ready||p==null?'Unduh':`Menyiapkan ${p}%`}
+let liveRaf=0;function stopLive(){cancelAnimationFrame(liveRaf);liveRaf=0;$('outCv').hidden=true}
+async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);stopLive();
   if(kind==='video'&&!canRec){toast('Perangkat ini belum bisa membuat video. Pakai Foto ya.');$('kind').children[0].click();return}
+  if(kind==='video'){try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);stopLive();toast('Video gagal dibuat di perangkat ini. Coba Foto ya.')}}return}
   setBusy('Menyiapkan pratinjau…',0);
   const o=await composeFinal(kind==='video'&&fmt==='strip'?'strip':fmt);if(my!==ver)return;
   const b=await new Promise(r=>o.toBlob(r,'image/jpeg',.93));if(my!==ver)return;
@@ -603,12 +605,14 @@ async function encodeOffline(c,frame,DUR,alive,prog){
       const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(o*1e6/48000),data:d});ae.encode(ad);ad.close()}
     await ae.flush();ae.close();if(err)throw err}
   muxer.finalize();return new Blob([target.buffer],{type:'video/mp4'})}
+const clipCache=new Map();
 async function makeVideo(my){
   const job=vidJob;const alive=()=>my===ver&&job===vidJob;
   setBusy('Menyiapkan video…',0);
   /* frame bergerak per pose (sudah diberi filter), dengan waktu asli tiap frame */
-  const F=[];for(let i=0;i<N;i++){const arr=[];if(clips[i]&&clips[i].length){const t0=clips[i][0].t;for(const f of clips[i]){try{const bm=await createImageBitmap(f.b);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);bm.close&&bm.close();arr.push({c:fxOf(c,i),t:(f.t-t0)/1000})}catch(e){}}}
-    F.push(arr);if(!alive())return;setBusy('Menyiapkan video…',Math.round((i+1)/N*20))}
+  const F=clipCache.get(fx)||[];if(!clipCache.has(fx))for(let i=0;i<N;i++){const arr=[];if(clips[i]&&clips[i].length){const t0=clips[i][0].t;for(const f of clips[i]){try{const bm=await createImageBitmap(f.b);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);bm.close&&bm.close();arr.push({c:fxOf(c,i),t:(f.t-t0)/1000})}catch(e){}}}
+    F.push(arr);if(!alive())return;setBusy('Menyiapkan video…',Math.round((i+1)/N*100))}
+  if(F.length===N)clipCache.set(fx,F);
   const still=shots.map((s,i)=>applyFx(s,i));
   const over=drawStrip(true),emo=emoLayer(),a=over.height/over.width;
   const SC=await buildScene(fmt,a);
@@ -622,21 +626,24 @@ async function makeVideo(my){
       else{const z=1.03+.05*(.5-.5*Math.cos(t/DUR*Math.PI*2+i));drawCover(lg,still[i],X,Y,Wd,Hd,z)}});
     lg.drawImage(over,0,0,sw,sh);lg.drawImage(emo,0,0,sw,sh);
     drawScene(g,SC,live,tmp)}
+  /* pratinjau langsung (tanpa menunggu): animasi digambar real-time, video final dibuat di latar */
+  const pv=$('outCv');pv.width=540;pv.height=960;const pg2=pv.getContext('2d');pv.hidden=false;$('outImg').hidden=true;$('outVid').hidden=true;setBusy(null);setActions(false,0);
+  const pStart=performance.now();let lastP=0,recMode=false;const live2=()=>{if(!alive()||kind!=='video')return;const now=performance.now();if(now-lastP>40){lastP=now;if(!recMode)frame(((now-pStart)/1000)%DUR);pg2.drawImage(c,0,0,540,960)}liveRaf=requestAnimationFrame(live2)};live2();
   let blob=null;
-  try{blob=await encodeOffline(c,frame,DUR,alive,p=>setBusy('Membuat video…',20+Math.round(p*80)))}catch(e){console.warn('offline encode gagal',e);blob=null}
+  try{blob=await encodeOffline(c,frame,DUR,alive,p=>setActions(false,Math.round(p*100)))}catch(e){console.warn('offline encode gagal',e);blob=null}
   if(blob==='stop'||!alive())return;
-  if(!blob){/* cadangan: rekam real-time */
+  if(!blob){/* cadangan: rekam real-time */recMode=true;
     const AC=window.AudioContext||window.webkitAudioContext;actx=actx||new AC();const ac=actx,dest=ac.createMediaStreamDestination();try{await ac.resume()}catch(e){}
     try{const buf=await (await fetch('../a/lagu.mp3')).arrayBuffer(),ab=await new Promise((res,rej)=>ac.decodeAudioData(buf,res,rej)),src=ac.createBufferSource(),gn=ac.createGain();src.buffer=ab;
       gn.gain.setValueAtTime(0,ac.currentTime);gn.gain.linearRampToValueAtTime(.6,ac.currentTime+.4);gn.gain.setValueAtTime(.6,ac.currentTime+DUR-1);gn.gain.linearRampToValueAtTime(0,ac.currentTime+DUR);src.connect(gn);gn.connect(dest);src.start()}catch(e){}
     const vs=c.captureStream(30),stream=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);
     const mime=pickMime(),recd=[],mr=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:12e6}:{});mr.ondataavailable=e=>{if(e.data&&e.data.size)recd.push(e.data)};
     frame(0);mr.start(250);const t0=performance.now();
-    await new Promise(res=>{const tick=()=>{if(!alive()){res();return}const t=(performance.now()-t0)/1000;if(t>=DUR){frame(DUR);res();return}frame(t);setBusy('Merekam video…',20+Math.round(t/DUR*80));requestAnimationFrame(tick)};tick()});
+    await new Promise(res=>{const tick=()=>{if(!alive()){res();return}const t=(performance.now()-t0)/1000;if(t>=DUR){frame(DUR);res();return}frame(t);setActions(false,Math.round(t/DUR*100));requestAnimationFrame(tick)};tick()});
     await wait(200);await new Promise(r=>{mr.onstop=r;mr.stop()});if(!alive())return;
     blob=new Blob(recd,{type:(mr.mimeType||mime||'video/webm').split(';')[0]})}
   outBlob=blob;outName='Photobooth Merry Christmas GESBA Victory.'+(blob.type.includes('mp4')?'mp4':'webm');
-  const v=$('outVid');v.src=URL.createObjectURL(outBlob);v.hidden=false;$('outImg').hidden=true;setBusy(null);setActions(true);try{v.play()}catch(e){}}
+  stopLive();const v=$('outVid');v.src=URL.createObjectURL(outBlob);v.hidden=false;$('outImg').hidden=true;setBusy(null);setActions(true);try{v.play()}catch(e){}toast('Video siap. Tekan Unduh atau Bagikan.')}
 
 $('dl').onclick=()=>{if(!outBlob)return;const u=URL.createObjectURL(outBlob),a=document.createElement('a');a.href=u;a.download=outName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);toast('Tersimpan. Cek galeri atau folder unduhan.')};
 $('share').onclick=async()=>{if(!outBlob)return;const f=new File([outBlob],outName,{type:outBlob.type});
@@ -647,7 +654,7 @@ $('share').onclick=async()=>{if(!outBlob)return;const f=new File([outBlob],outNa
 async function drawHero(){await fontsReady();const keep=theme;theme='terang';const s=drawStrip(false,[]);theme=keep;const h=$('heroCv');h.width=300;h.height=Math.round(300*s.height/s.width);h.getContext('2d').drawImage(s,0,0,h.width,h.height)}
 drawHero();
 show('sStart');
-window.__pb={async setMedia(imgs,clipSets){N=imgs.length;shots=imgs.map(im=>crop(im,im.naturalWidth||im.width,im.naturalHeight||im.height,false,im.naturalWidth||im.width,im.naturalHeight||im.height));clips=clipSets||Array(N).fill(null);await openEditor()},setTheme(t){theme=t},setFmt(f,d){fmt=f;dbl=d},setN(n){N=n},async stripPNG(th){theme=th;fxCache.clear();slotCache.clear();await fontsReady();return withEmos(drawStrip()).toDataURL('image/jpeg',.85)},get emos(){return emos},composeFinal,get outBlob(){return outBlob},set fmtV(v){fmt=v},refresh};
+window.__pb={async setMedia(imgs,clipSets){N=imgs.length;shots=imgs.map(im=>crop(im,im.naturalWidth||im.width,im.naturalHeight||im.height,false,im.naturalWidth||im.width,im.naturalHeight||im.height));clips=clipSets||Array(N).fill(null);await openEditor()},setTheme(t){theme=t},setFmt(f,d){fmt=f;dbl=d},setN(n){N=n},async stripPNG(th){theme=th;fxCache.clear();slotCache.clear();clipCache.clear();await fontsReady();return withEmos(drawStrip()).toDataURL('image/jpeg',.85)},get emos(){return emos},composeFinal,get outBlob(){return outBlob},set fmtV(v){fmt=v},refresh};
 }
 </script>
 </body>
