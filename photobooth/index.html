@@ -392,19 +392,17 @@ Object.assign(TPL,{
 /* ===== template utama: sesuai poster "Kamu adalah Terang Dunia" ===== */
 const PIMG={};function pimg(k){return PIMG[k]&&PIMG[k].naturalWidth?PIMG[k]:null}
 function cropDraw(g,img,bb,x,y,w,h){if(img)g.drawImage(img,bb[0],bb[1],bb[2]-bb[0],bb[3]-bb[1],x,y,w,h)}
-TPL.terang={head:610,foot:330,gap:28,
+TPL.terang={head:420,foot:330,gap:28,
   bg(g,w,h){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2e1a08');gr.addColorStop(.45,'#140b04');gr.addColorStop(1,'#1f1207');g.fillStyle=gr;g.fillRect(0,0,w,h);
     const r=pimg('rays');if(r){const c=document.createElement('canvas');c.width=w;c.height=1400;const cg=c.getContext('2d');cg.drawImage(r,-140,-120,w+280,1400);cg.globalCompositeOperation='destination-in';const m=cg.createLinearGradient(0,0,0,1400);m.addColorStop(0,'#000');m.addColorStop(.6,'rgba(0,0,0,.85)');m.addColorStop(1,'rgba(0,0,0,0)');cg.fillStyle=m;cg.fillRect(0,0,w,1400);g.save();g.globalCompositeOperation='screen';g.drawImage(c,0,0);g.restore()}
     const f=pimg('flake');if(f){g.save();g.globalAlpha=.18;[[ -90,900,300],[w-210,1500,300],[-80,2100,260]].forEach(([x,y,s])=>g.drawImage(f,x,y,s,s*1.14));g.restore()}
     seed=55;for(let i=0;i<260;i++){const y=rnd()*h,a=(.15+rnd()*.55)*(y<1300?1:.6);g.fillStyle=`rgba(255,${200+(rnd()*40|0)},${120+(rnd()*60|0)},${a.toFixed(2)})`;g.beginPath();g.arc(rnd()*w,y,rnd()*2.2+.4,0,7);g.fill()}
     const bl=g.createRadialGradient(w/2,h-260,20,w/2,h-260,520);bl.addColorStop(0,'rgba(233,170,80,.28)');bl.addColorStop(1,'rgba(233,170,80,0)');g.fillStyle=bl;g.fillRect(0,h-800,w,800)},
-  top(g,w){const j=pimg('jesus');if(j){const c=document.createElement('canvas');c.width=w;c.height=560;const cg=c.getContext('2d');
-      cropDraw(cg,j,[60,16,727,560],110,6,680,554);cg.globalCompositeOperation='destination-in';const fd=cg.createLinearGradient(0,200,0,470);fd.addColorStop(0,'rgba(0,0,0,1)');fd.addColorStop(1,'rgba(0,0,0,0)');cg.fillStyle=fd;cg.fillRect(0,0,w,560);
-      g.save();g.globalAlpha=.92;g.drawImage(c,0,0);g.restore()}
+  top(g,w){
     const glow=(img,bb,x,y,ww)=>{if(!img)return;const k=ww/(bb[2]-bb[0]);g.save();g.globalCompositeOperation='screen';g.drawImage(img,x-bb[0]*k,y-bb[1]*k,img.width*k,img.height*k);g.restore();g.drawImage(img,x-bb[0]*k,y-bb[1]*k,img.width*k,img.height*k)};
-    glow(pimg('kamu'),[287,309,907,537],170,282,250,92);glow(pimg('adalah'),[78,104,423,224],430,308,150,52);
-    glow(pimg('terang'),[151,414,1254,763],130,368,640,203);glow(pimg('dunia'),[198,216,706,363],505,500,190,55);
-    glow(pimg('matius'),[82,79,515,146],160,530,150)},
+    glow(pimg('kamu'),[287,309,907,537],170,78,250,92);glow(pimg('adalah'),[78,104,423,224],430,104,150,52);
+    glow(pimg('terang'),[151,414,1254,763],130,164,640,203);glow(pimg('dunia'),[198,216,706,363],505,296,190,55);
+    glow(pimg('matius'),[82,79,515,146],160,326,150)},
   photo(g,x,y,w,h,img){g.save();g.shadowColor='rgba(255,190,90,.35)';g.shadowBlur=24;g.fillStyle='#0c0703';g.fillRect(x-6,y-6,w+12,h+12);g.restore();
     g.strokeStyle=goldGrad(g,x,y,x+w,y+h);g.lineWidth=4;g.strokeRect(x-8,y-8,w+16,h+16);if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#2a1a0c';g.fillRect(x,y,w,h)}
     g.fillStyle='#ffe7a8';[[x-8,y-8],[x+w+8,y+h+8]].forEach(([a,b])=>starPath(g,a,b,10))},
@@ -419,7 +417,7 @@ const SH=2700;const stripH=()=>SH;
 function layout(th=theme,n=N){const t=TPL[th],ph=Math.round((SH-t.head-t.foot-GRIP(t)-(n-1)*t.gap)/n);return{head:t.head,gap:t.gap,foot:t.foot,ph,H:SH,y:i=>t.head+i*(ph+t.gap)}}
 const slotCache=new Map();function slotImg(i,ph){const k=fx+i+'_'+ph;if(!slotCache.has(k))slotCache.set(k,cropTo(applyFx(shots[i],i),PW,ph));return slotCache.get(k)}
 function cropTo(img,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const s=Math.max(w/img.width,h/img.height);c.getContext('2d').drawImage(img,(w-img.width*s)/2,(h-img.height*s)/2,img.width*s,img.height*s);return c}
-async function fontsReady(){await Promise.all(['rays','jesus','kamu','adalah','terang','dunia','matius','flake'].map(async k=>{PIMG[k]=PIMG[k]||await ld('../a/'+k+'.webp')}));await Promise.all(Object.values(LOGO).map(v=>logoTinted(v)));await Promise.all(['100px "Pinyon Script"','italic 30px "Cormorant Garamond"','600 30px "Cormorant Garamond"','30px "Bebas Neue"','20px "Share Tech Mono"'].map(f=>document.fonts.load(f))).catch(()=>{})}
+async function fontsReady(){await Promise.all(['rays','kamu','adalah','terang','dunia','matius','flake'].map(async k=>{PIMG[k]=PIMG[k]||await ld('../a/'+k+'.webp')}));await Promise.all(Object.values(LOGO).map(v=>logoTinted(v)));await Promise.all(['100px "Pinyon Script"','italic 30px "Cormorant Garamond"','600 30px "Cormorant Garamond"','30px "Bebas Neue"','20px "Share Tech Mono"'].map(f=>document.fonts.load(f))).catch(()=>{})}
 /* holes=true: area foto dilubangi (untuk video, foto bergerak diisi dari belakang) */
 function drawStrip(holes=false,imgs=null){const t=TPL[theme],L=layout(),c=document.createElement('canvas');c.width=W;c.height=L.H;const g=c.getContext('2d');
   t.bg(g,W,L.H);t.top(g,W);c.rects=[];
