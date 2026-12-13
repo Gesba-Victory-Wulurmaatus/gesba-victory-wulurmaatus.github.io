@@ -84,7 +84,8 @@ animation:beat 2.4s 1.4s ease-in-out infinite}
 .opened .letter{transform:translateY(-60%);transition-delay:1.2s}
 .foot{display:grid;gap:4px;margin-top:6px;transition:opacity 1s ease}
 .foot .to{font-size:16px;color:var(--dim)}
-.foot .guest{font-size:24px;font-weight:600;min-height:1.2em}
+.foot .guest{font-size:clamp(20px,5.6vw,24px);font-weight:600;line-height:1.25;min-height:1.2em;max-width:min(88vw,460px);margin:0 auto;text-wrap:balance}
+.foot .gsub{display:block;font-size:17px;font-weight:400;font-style:italic;color:var(--dim);margin-top:4px}
 .foot em{margin-top:14px;font-size:16px;color:var(--gold);animation:blink 2.4s 1.4s ease-in-out infinite}
 .cover.armed{cursor:pointer}
 @keyframes blink{50%{opacity:.35}}
@@ -608,7 +609,8 @@ const $=id=>document.getElementById(id);
 const aud=$('aud'),mus=$('mus'),hero=$('hero');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const h=decodeURIComponent((location.hash||'').slice(1)).replace(/[-_]+/g,' ').trim();
-if(h&&h.length<60)$('guest').textContent=h;
+if(h&&h.length<=140){const g=$('guest'),m=h.match(/^(.*?)\s*\(([^)]*)\)\s*$/);g.textContent=m?m[1]:h;
+  if(m){const sm=document.createElement('small');sm.className='gsub';sm.textContent=m[2];g.appendChild(sm)}}
 
 /* musik */
 const VOL=.85;
