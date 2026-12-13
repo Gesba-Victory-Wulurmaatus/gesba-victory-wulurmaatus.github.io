@@ -297,16 +297,16 @@ const TPL={
     g.strokeStyle='rgba(240,207,134,.07)';g.lineWidth=1.5;for(let k=-h;k<w+h;k+=46){g.beginPath();g.moveTo(k,0);g.lineTo(k+h,h);g.moveTo(k,h);g.lineTo(k+h,0);g.stroke()}
     seed=8;for(let i=0;i<80;i++){g.fillStyle=`rgba(255,220,150,${(rnd()*.5+.2).toFixed(2)})`;starPath(g,rnd()*w,rnd()*h,rnd()*3+1.5)}},
   top(g,w){garlandTop(g,w);g.fillStyle=goldGrad(g,0,170,0,300);g.textAlign='center';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;fit(g,'Merry Christmas',w/2,262,760,112,SCR);
-    fit(g,'PRA-NATAL · 2026',w/2,312,600,26,SER,'600 ');g.shadowBlur=0},
+    fit(g,'Kamu adalah terang dunia',w/2,314,640,32,SER,'italic 600 ');g.shadowBlur=0},
   photo(g,x,y,w,h,img){g.fillStyle=goldGrad(g,x,y,x+w,y+h);g.fillRect(x-10,y-10,w+20,h+20);g.fillStyle='#3d070c';g.fillRect(x-3,y-3,w+6,h+6);if(img)g.drawImage(img,x,y,w,h);
     g.fillStyle='#f3d58d';[[x-10,y-10],[x+w+10,y-10],[x-10,y+h+10],[x+w+10,y+h+10]].forEach(([a,b])=>starPath(g,a,b,9))},
   bottom(g,w,fy,fh){const cy=fy+fh/2;g.textAlign='center';g.fillStyle=goldGrad(g,0,cy-80,0,cy+40);fit(g,'20 Desember 2026',w/2,cy+10,560,86,SCR);
-    g.fillStyle='#f3dfb3';fit(g,'#KamuAdalahTerangDunia  ·  Pra-Natal GESBA Victory',w/2,cy+70,700,26,SER,'italic ');
+    g.fillStyle='#f3dfb3';fit(g,'Pra-Natal GESBA Victory Wulurmaatus',w/2,cy+70,700,26,SER,'italic ');
     tree(g,105,cy+60,110,goldGrad(g,60,cy-60,160,cy+60),'#fff1c4');tree(g,w-105,cy+60,110,goldGrad(g,740,cy-60,840,cy+60),'#fff1c4')}},
  film:{head:150,foot:190,gap:26,
   bg(g,w,h){g.fillStyle='#fbfbf8';g.fillRect(0,0,w,h)},
   top(g,w){g.fillStyle='#111';g.textAlign='center';g.font=`32px ${BEB}`;ls(g,'6px');g.fillText('MERRY CHRISTMAS',w/2,92);ls(g,'0px');
-    g.font=`20px ${MONO}`;g.fillText('#KAMUADALAHTERANGDUNIA',w/2,124)},
+    g.font=`20px ${MONO}`;g.fillText('KAMU ADALAH TERANG DUNIA',w/2,124)},
   photo(g,x,y,w,h,img,i){if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#ddd';g.fillRect(x,y,w,h)}
     g.fillStyle='#111';g.textAlign='left';
     g.save();g.translate(x-30,y+h-40);g.rotate(-Math.PI/2);g.font=`22px ${BEB}`;ls(g,'3px');g.fillText('PRA-NATAL 400',0,0);g.restore();
@@ -314,40 +314,40 @@ const TPL={
     g.save();g.translate(x+w+30,y+30);g.rotate(Math.PI/2);g.font=`22px ${BEB}`;ls(g,'3px');g.fillText(i%2?'GESBA VICTORY FF1':'KODAK PORTA',0,0);g.restore();
     tri(g,x+w+24,y+h-30,8);g.save();g.translate(x+w+30,y+h-80);g.rotate(Math.PI/2);g.font=`22px ${BEB}`;g.fillText(String(11+i),0,0);g.restore();ls(g,'0px');g.textAlign='center'},
   bottom(g,w,fy,fh){const cy=fy+fh/2;g.textAlign='center';g.fillStyle='#ff7a1a';g.shadowColor='rgba(255,120,30,.6)';g.shadowBlur=8;g.font=`40px ${MONO}`;g.fillText("'26 12 20",w/2,cy+4);g.shadowBlur=0;
-    g.fillStyle='#111';g.font=`20px ${MONO}`;g.fillText('MATIUS 5:14A · WULURMAATUS',w/2,cy+44)}},
+    g.fillStyle='#111';g.font=`20px ${MONO}`;g.fillText('PRA-NATAL · GESBA VICTORY',w/2,cy+44)}},
  salju:{head:330,foot:300,gap:40,
   bg(g,w,h){g.fillStyle='#fffdf7';g.fillRect(0,0,w,h);snow(g,w,h,'rgba(150,170,195,A)',220);g.strokeStyle='#c0262f';g.lineWidth=5;g.strokeRect(18,18,w-36,h-36)},
   top(g,w){g.save();g.beginPath();g.moveTo(60,300);g.lineTo(60,150);g.quadraticCurveTo(w/2,-40,w-60,150);g.lineTo(w-60,300);g.closePath();
     const gr=g.createLinearGradient(0,40,0,300);gr.addColorStop(0,'#d8323c');gr.addColorStop(1,'#99141e');g.fillStyle=gr;g.shadowColor='rgba(0,0,0,.2)';g.shadowBlur=12;g.fill();g.restore();
     [[140,292,90],[230,292,120],[670,292,120],[760,292,90]].forEach(([x,b,h])=>tree(g,x,b,h,'#2f7a40','#e9c77f'));
     g.fillStyle='#fff';g.textAlign='center';g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=8;fit(g,'Merry Christmas',w/2,205,560,104,SCR);g.shadowBlur=0;
-    fit(g,'PRA-NATAL · 2026',w/2,262,500,26,SER,'600 ');bow(g,70,40,.5);bow(g,w-70,40,.5)},
+    fit(g,'Kamu adalah terang dunia',w/2,264,560,30,SER,'italic 600 ');bow(g,70,40,.5);bow(g,w-70,40,.5)},
   photo(g,x,y,w,h,img){g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=14;rrect(g,x-14,y-14,w+28,h+28,14);g.fill();g.shadowBlur=0;
     g.strokeStyle='#c0262f';g.lineWidth=4;rrect(g,x-14,y-14,w+28,h+28,14);g.stroke();g.save();rrect(g,x,y,w,h,8);g.clip();if(img)g.drawImage(img,x,y,w,h);g.restore()},
   side(g,i,x,y,w,h){if(i===0)holly(g,x-6,y+h-10,2.4,-.6);if(i===1)emoji(g,'🧦',x+w+6,y+h*.65,70,.25);if(i===2)emoji(g,'🔔',x-4,y+h*.3,58,-.3);if(i===3)holly(g,x+w+4,y+16,2.2,.6)},
   bottom(g,w,fy,fh){const cy=fy+fh/2;emoji(g,'🎅',150,cy,150,-.08);g.textAlign='center';g.fillStyle='#c0262f';fit(g,'Ho ho ho!',540,cy-10,420,96,SCR);
-    g.fillStyle='#7a0f16';fit(g,'Kamu adalah Terang Dunia',540,cy+42,430,30,SER,'italic ');g.fillStyle='#2f7a40';fit(g,'20 DESEMBER 2026 · GESBA VICTORY',540,cy+82,440,24,SER,'600 ');holly(g,w-100,cy+90,2.2,.3)}},
+    g.fillStyle='#7a0f16';fit(g,'Pra-Natal GESBA Victory',540,cy+42,430,30,SER,'italic ');g.fillStyle='#2f7a40';fit(g,'20 DESEMBER 2026 · GESBA VICTORY',540,cy+82,440,24,SER,'600 ');holly(g,w-100,cy+90,2.2,.3)}},
  hijau:{head:330,foot:300,gap:40,
   bg(g,w,h){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#24593b');gr.addColorStop(1,'#0e2a1b');g.fillStyle=gr;g.fillRect(0,0,w,h);
     g.strokeStyle=goldGrad(g,0,0,w,h);g.lineWidth=5;g.strokeRect(26,26,w-52,h-52);g.lineWidth=1.5;g.strokeRect(40,40,w-80,h-80)},
   top(g,w){const pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push([20+t*(w-40),40+Math.sin(t*Math.PI)*60])}pine(g,pts,34);
     [[140,'red'],[260,'gold'],[640,'gold'],[760,'red']].forEach(([x,c])=>{const t=(x-20)/(w-40);g.save();g.translate(0,40+Math.sin(t*Math.PI)*60);bauble(g,x,14,18,c);g.restore()});
-    bow(g,w/2,100,1.05);g.textAlign='center';g.fillStyle=goldGrad(g,0,190,0,290);g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;fit(g,'Merry Christmas',w/2,282,700,100,SCR);g.shadowBlur=0},
+    bow(g,w/2,100,1.05);g.textAlign='center';g.fillStyle=goldGrad(g,0,190,0,290);g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;fit(g,'Merry Christmas',w/2,262,700,96,SCR);g.shadowBlur=0;g.fillStyle='#e9d8b0';fit(g,'Kamu adalah terang dunia',w/2,310,600,30,SER,'italic 600 ')},
   photo(g,x,y,w,h,img){g.fillStyle=goldGrad(g,x,y,x+w,y+h);g.fillRect(x-14,y-14,w+28,h+28);g.fillStyle='#fbf3e2';g.fillRect(x-8,y-8,w+16,h+16);if(img)g.drawImage(img,x,y,w,h)},
-  bottom(g,w,fy,fh){const cy=fy+fh/2;g.textAlign='center';g.fillStyle=goldGrad(g,0,cy-110,0,cy-10);fit(g,'Kamu adalah Terang Dunia',w/2,cy-42,640,72,SCR);
+  bottom(g,w,fy,fh){const cy=fy+fh/2;g.textAlign='center';g.fillStyle=goldGrad(g,0,cy-110,0,cy-10);fit(g,'Pra-Natal GESBA Victory',w/2,cy-42,640,64,SCR);
     g.fillStyle='#e9d8b0';fit(g,'2 0  D E S E M B E R  2 0 2 6',w/2,cy+8,600,26,SER,'600 ');wreath(g,w/2,cy+82,42);
-    g.fillStyle='#cdbb92';fit(g,'#KamuAdalahTerangDunia',w-150,cy+90,220,22,SER,'italic ')}},
+    g.fillStyle='#cdbb92';fit(g,'Wulurmaatus',w-150,cy+90,220,22,SER,'italic ')}},
  prangko:{head:320,foot:300,gap:52,
   bg(g,w,h){g.fillStyle='#fbf5e6';g.fillRect(0,0,w,h);snow(g,w,h,'rgba(192,38,47,A)',60);g.strokeStyle='#c0262f';g.lineWidth=3;g.strokeRect(20,20,w-40,h-40);g.setLineDash([10,8]);g.lineWidth=2;g.strokeRect(32,32,w-64,h-64);g.setLineDash([])},
   top(g,w){holly(g,w/2-70,70,3.2,-.3);holly(g,w/2+70,70,3.2,.3);bow(g,w/2,72,.85);
-    g.textAlign='center';g.fillStyle='#c0262f';fit(g,'Merry Christmas',w/2,250,700,104,SCR);g.fillStyle='#2f7a40';fit(g,'PRA-NATAL · 2026',w/2,298,500,24,SER,'600 ')},
+    g.textAlign='center';g.fillStyle='#c0262f';fit(g,'Merry Christmas',w/2,250,700,104,SCR);g.fillStyle='#2f7a40';fit(g,'Kamu adalah terang dunia',w/2,300,560,28,SER,'italic 600 ')},
   photo(g,x,y,w,h,img){const p=20,r=9,sp=26;g.fillStyle='#c0262f';g.fillRect(x-p,y-p,w+2*p,h+2*p);g.fillStyle='#fbf5e6';
     for(let t=x-p;t<=x+w+p;t+=sp){[y-p,y+h+p].forEach(yy=>{g.beginPath();g.arc(t,yy,r,0,7);g.fill()})}
     for(let t=y-p;t<=y+h+p;t+=sp){[x-p,x+w+p].forEach(xx=>{g.beginPath();g.arc(xx,t,r,0,7);g.fill()})}
     g.fillStyle='#fff';g.fillRect(x-6,y-6,w+12,h+12);if(img)g.drawImage(img,x,y,w,h)},
   side(g,i,x,y,w,h){if(i===0)emoji(g,'❄️',x+w+10,y+20,50,.2);if(i===1)emoji(g,'⭐',x-12,y+h-20,48,-.2)},
-  bottom(g,w,fy,fh){const cy=fy+fh/2;emoji(g,'⛄',160,cy,150,.05);g.textAlign='center';g.fillStyle='#c0262f';fit(g,'Terang Dunia',560,cy-10,400,96,SCR);
-    g.fillStyle='#7a0f16';fit(g,'Kamu adalah terang dunia · Matius 5:14a',560,cy+40,420,26,SER,'italic ');g.fillStyle='#2f7a40';fit(g,'20 DES 2026 · GESBA VICTORY WULURMAATUS',560,cy+80,430,22,SER,'600 ');holly(g,w-90,cy+110,2,.4)}}};
+  bottom(g,w,fy,fh){const cy=fy+fh/2;emoji(g,'⛄',160,cy,150,.05);g.textAlign='center';g.fillStyle='#c0262f';fit(g,'Pra-Natal 2026',560,cy-10,400,80,SCR);
+    g.fillStyle='#7a0f16';fit(g,'GESBA Victory Wulurmaatus',560,cy+40,420,26,SER,'italic ');g.fillStyle='#2f7a40';fit(g,'20 DES 2026 · GESBA VICTORY WULURMAATUS',560,cy+80,430,22,SER,'600 ');holly(g,w-90,cy+110,2,.4)}}};
 
 /* ===== template tambahan (referensi baru) ===== */
 function edgePts(x0,y0,x1,y1,step=50){const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/step)),p=[];for(let i=0;i<=n;i++)p.push([x0+(x1-x0)*i/n,y0+(y1-y0)*i/n]);return p}
@@ -367,16 +367,16 @@ Object.assign(TPL,{
   photo(g,x,y,w,h,img){g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillRect(x-8,y-8,w+16,h+16);g.shadowBlur=0;if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#dfe3df';g.fillRect(x,y,w,h)}},
   bottom(g,w,fy,fh){const cy=fy+fh*.42;g.fillStyle='#7d9b77';g.fillRect(60,cy-40,w-120,80);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(60,cy-40,w-120,8);
     plaque(g,w/2,cy,560,190,'#f7f7f3','#8aa585');g.fillStyle='#5d6f5a';g.textAlign='center';fit(g,'Merry Christmas',w/2,cy+30,470,92,SCR);
-    g.fillStyle='#4b5a49';fit(g,'PRA-NATAL GESBA VICTORY  ·  20.12.2026',w/2,cy+140,700,24,SER,'600 ')}},
+    g.fillStyle='#4b5a49';fit(g,'Kamu adalah terang dunia',w/2,cy+124,640,30,SER,'italic 600 ');fit(g,'PRA-NATAL GESBA VICTORY  ·  20.12.2026',w/2,cy+162,700,20,SER,'600 ')}},
  koran:{head:330,foot:330,gap:22,
   bg(g,w,h){g.fillStyle='#f2eee5';g.fillRect(0,0,w,h);seed=12;for(let i=0;i<2600;i++){g.fillStyle=`rgba(80,70,50,${(rnd()*.06).toFixed(3)})`;g.fillRect(rnd()*w,rnd()*h,1.5,1.5)}g.strokeStyle='#1e2832';g.lineWidth=2;g.strokeRect(26,26,w-52,h-52)},
   top(g,w){g.fillStyle='#1e2832';g.textAlign='center';
     const box=(x,a,b)=>{g.strokeStyle='#1e2832';g.lineWidth=2;g.strokeRect(x-62,48,124,56);g.font=`600 15px ${SER}`;g.fillText(a,x,72);g.fillText(b,x,92)};box(120,'EDISI','SPESIAL');box(w-120,'NATAL','2026');
     fit(g,'✶ Kabar Natal ✶',w/2,96,470,58,SER,'italic 700 ');
     g.fillRect(50,122,w-100,4);g.fillRect(50,130,w-100,1.5);g.fillRect(50,140,w-100,34);g.fillStyle='#f2eee5';g.font=`600 16px ${SER}`;if(g.letterSpacing!==undefined)g.letterSpacing='3px';g.fillText('VOL. 20  ·  NO. 12  ·  WULURMAATUS',w/2,163);if(g.letterSpacing!==undefined)g.letterSpacing='0px';
-    g.fillStyle='#1e2832';fit(g,'Kamu adalah',w/2,224,600,44,SER,'italic 600 ');fit(g,'TERANG DUNIA',w/2,296,780,86,SER,'700 ');g.fillRect(50,312,w-100,3)},
+    g.fillStyle='#1e2832';fit(g,'MERRY CHRISTMAS',w/2,252,780,74,SER,'700 ');fit(g,'Kamu adalah terang dunia',w/2,298,600,34,SER,'italic 600 ');g.fillRect(50,314,w-100,3)},
   photo(g,x,y,w,h,img){g.fillStyle='#1e2832';g.fillRect(x-6,y-6,w+12,h+12);if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#cfc8b8';g.fillRect(x,y,w,h)}},
-  bottom(g,w,fy,fh){g.fillStyle='#1e2832';g.textAlign='center';fit(g,'MERRY CHRISTMAS, DAN JADILAH TERANG.',w/2,fy+58,780,30,SER,'700 ');
+  bottom(g,w,fy,fh){g.fillStyle='#1e2832';g.textAlign='center';fit(g,'KABAR BAIK DARI WULURMAATUS',w/2,fy+58,780,30,SER,'700 ');
     g.textAlign='left';para(g,'Natal adalah kabar baik tentang Terang yang datang ke dunia. Simpan momen ini, bagikan senyummu, dan biarlah terangmu bercahaya di mana pun kamu berada.',66,fy+104,w-132,34,`italic 25px ${SER}`);
     g.textAlign='center';g.fillRect(50,fy+fh-74,w-100,44);g.fillStyle='#f2eee5';g.font=`600 17px ${SER}`;if(g.letterSpacing!==undefined)g.letterSpacing='3px';g.fillText('PRA-NATAL GESBA VICTORY  ✶  20.12.2026',w/2,fy+fh-46);if(g.letterSpacing!==undefined)g.letterSpacing='0px'}},
  pita:{head:230,foot:330,gap:30,
@@ -386,8 +386,8 @@ Object.assign(TPL,{
     ribbonCurl(g,[[0,20],[60,90],[20,170],[90,200],[150,230],[60,260],[30,230]],16,'#8c1d2a');ribbonCurl(g,[[w,20],[w-60,90],[w-20,170],[w-90,200],[w-150,230],[w-60,260],[w-30,230]],16,'#8c1d2a');
     bow(g,90,52,.75);bow(g,w-90,52,.75)},
   photo(g,x,y,w,h,img){g.strokeStyle='#7d1622';g.lineWidth=6;g.strokeRect(x-6,y-6,w+12,h+12);if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#e7ddd2';g.fillRect(x,y,w,h)}},
-  bottom(g,w,fy,fh){bow(g,w/2,fy+46,.7);g.textAlign='center';g.fillStyle='#7d1622';fit(g,'Christmas',w/2,fy+184,560,120,SCR);
-    g.fillStyle='#5a3a2e';fit(g,'P R A - N A T A L',w/2,fy+236,500,30,SER,'600 ');g.fillStyle='#8a6b5c';fit(g,'GESBA Victory Wulurmaatus  ·  #KamuAdalahTerangDunia',w/2,fy+276,700,22,SER,'italic ')}},
+  bottom(g,w,fy,fh){bow(g,w/2,fy+46,.7);g.textAlign='center';g.fillStyle='#7d1622';fit(g,'Merry Christmas',w/2,fy+170,760,104,SCR);
+    g.fillStyle='#5a3a2e';fit(g,'Kamu adalah terang dunia',w/2,fy+226,600,32,SER,'italic 600 ');g.fillStyle='#8a6b5c';fit(g,'PRA-NATAL · GESBA VICTORY WULURMAATUS',w/2,fy+270,700,20,SER,'600 ')}},
  argyle:{head:190,foot:330,gap:40,
   bg(g,w,h){g.fillStyle='#f4ecdc';g.fillRect(0,0,w,h);const s=150;
     for(let k=-1;k*s/2<h+s;k++){const off=(k&1)?s/2:0;for(let c=-1;c*s+off<w+s;c++){const xx=c*s+off,yy=k*s/2;g.fillStyle=(k&1)?'#f4ecdc':(((c+(k>>1))&1)?'#b3262c':'#2f6b45');if((k&1))continue;
@@ -397,14 +397,14 @@ Object.assign(TPL,{
     holly(g,w-110,60,2.6,.5);emoji(g,'🔔',112,70,58,-.3)},
   photo(g,x,y,w,h,img){g.fillStyle='#fffaf0';g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=12;rrect(g,x-14,y-14,w+28,h+28,46);g.fill();g.shadowBlur=0;g.save();rrect(g,x,y,w,h,34);g.clip();if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#e8e0cf';g.fillRect(x,y,w,h)}g.restore()},
   bottom(g,w,fy,fh){const cy=fy+fh*.42;[['HO',w/2-220,-.12],['HO',w/2-40,.08],['HO',w/2+140,-.06]].forEach(([t,x,r],i)=>{g.save();g.translate(x+60,cy+(i%2?20:-10));g.rotate(r);g.fillStyle='#b3262c';g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=10;rrect(g,-80,-62,160,124,24);g.fill();g.shadowBlur=0;
-      g.strokeStyle='#fffaf0';g.lineWidth=5;rrect(g,-70,-52,140,104,18);g.stroke();g.fillStyle='#fffaf0';g.textAlign='center';g.font=`92px ${BEB}`;g.fillText(t,0,32);g.restore()});emoji(g,'🧦',w-70,cy+90,76,.2)}},
+      g.strokeStyle='#fffaf0';g.lineWidth=5;rrect(g,-70,-52,140,104,18);g.stroke();g.fillStyle='#fffaf0';g.textAlign='center';g.font=`92px ${BEB}`;g.fillText(t,0,32);g.restore()});emoji(g,'🧦',w-70,cy+90,76,.2);g.fillStyle='#fffaf0';rrect(g,w/2-250,cy+108,500,52,26);g.fill();g.fillStyle='#b3262c';g.textAlign='center';fit(g,'Kamu adalah terang dunia',w/2,cy+143,460,28,SER,'italic 700 ')}},
  ceria:{head:70,foot:330,gap:34,
   bg(g,w,h){g.fillStyle='#bfe3c4';g.fillRect(0,0,w,h);seed=7;for(let i=0;i<90;i++){g.fillStyle=`rgba(255,255,255,${(.25+rnd()*.4).toFixed(2)})`;starPath(g,rnd()*w,rnd()*h,3+rnd()*4)}},
   top(g,w){},
   photo(g,x,y,w,h,img){g.fillStyle='#2f6b45';g.fillRect(x-9,y-9,w+18,h+18);g.fillStyle='#fff';g.fillRect(x-4,y-4,w+8,h+8);if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#e6efe7';g.fillRect(x,y,w,h)}},
   side(g,i,x,y,w,h){const st=[['🎅',x+w+8,y+40,.2],['🍭',x-14,y+h*.6,-.3],['🧦',x+w+10,y+h*.7,.25],['⛄',x-10,y+h*.35,-.15]][i%4];emoji(g,st[0],st[1],st[2],78,st[3])},
   bottom(g,w,fy,fh){g.fillStyle='#fbf3e6';g.fillRect(0,fy+10,w,fh+400);const cy=fy+fh*.45;emoji(g,'🎁',120,cy+30,96,-.15);emoji(g,'🍪',w-120,cy-40,80,.2);
-    g.textAlign='center';g.fillStyle='#c62f37';fit(g,'Merry',w/2,cy-10,500,120,SCR);g.fillStyle='#2f6b45';fit(g,'& BRIGHT',w/2,cy+86,520,92,BEB);g.fillStyle='#6b7f6f';fit(g,'Pra-Natal GESBA Victory  ·  #KamuAdalahTerangDunia',w/2,cy+130,700,22,SER,'italic ')}}
+    g.textAlign='center';g.fillStyle='#c62f37';fit(g,'Merry',w/2,cy-10,500,120,SCR);g.fillStyle='#2f6b45';fit(g,'CHRISTMAS',w/2,cy+86,520,92,BEB);g.fillStyle='#6b7f6f';fit(g,'Kamu adalah terang dunia',w/2,cy+128,620,28,SER,'italic 600 ');fit(g,'Pra-Natal GESBA Victory · 20.12.2026',w/2,cy+160,620,19,SER,'600 ')}}
 });
 
 /* ===== template utama: sesuai poster "Kamu adalah Terang Dunia" ===== */
@@ -460,39 +460,39 @@ Object.assign(TPL,{
   top(g,w){ribbonBow(g,w/2,230,1.25,'#fff')},
   photo(g,x,y,w,h,img){g.fillStyle='rgba(255,255,255,.9)';g.fillRect(0,y+h/2-2,x,4);g.fillRect(x+w,y+h/2-2,x,4);perf(g,x,y,w,h,16,6,20,'#fbf7f0','#a61d26');if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#ddd';g.fillRect(x,y,w,h)}},
   bottom(g,w,fy,fh){g.fillStyle='#a61d26';g.fillRect(w/2-120,fy+40,240,150);g.textAlign='center';g.fillStyle='#fff';fit(g,'Merry Christmas',w/2,fy+140,720,96,SCR);
-    if(g.letterSpacing!==undefined)g.letterSpacing='4px';fit(g,'PRA-NATAL · GESBA VICTORY',w/2,fy+210,700,22,SER,'600 ');if(g.letterSpacing!==undefined)g.letterSpacing='0px'}},
+    if(g.letterSpacing!==undefined)g.letterSpacing='4px';if(g.letterSpacing!==undefined)g.letterSpacing='0px';fit(g,'Kamu adalah terang dunia',w/2,fy+196,640,32,SER,'italic 600 ');if(g.letterSpacing!==undefined)g.letterSpacing='3px';fit(g,'PRA-NATAL · GESBA VICTORY',w/2,fy+240,700,19,SER,'600 ');if(g.letterSpacing!==undefined)g.letterSpacing='0px'}},
  tiket:{head:480,foot:200,gap:34,fx:'bwmatte',
   bg(g,w,h){g.fillStyle='#121212';g.fillRect(0,0,w,h);seed=17;for(let i=0;i<40;i++){g.fillStyle='rgba(210,200,170,.55)';starPath(g,rnd()*w,rnd()*h,6+rnd()*6)}},
   top(g,w){const x=60,y=46,cw=w-120,ch=390;g.fillStyle='#f3eee2';g.beginPath();g.moveTo(x+20,y);g.lineTo(x+cw-20,y);g.arc(x+cw,y,20,Math.PI,Math.PI/2,true);g.lineTo(x+cw,y+ch/2-24);g.arc(x+cw,y+ch/2,24,-Math.PI/2,Math.PI/2,true);
     g.lineTo(x+cw,y+ch-20);g.arc(x+cw,y+ch,20,-Math.PI/2,Math.PI,true);g.lineTo(x+20,y+ch);g.arc(x,y+ch,20,0,-Math.PI/2,true);g.lineTo(x,y+ch/2+24);g.arc(x,y+ch/2,24,Math.PI/2,-Math.PI/2,true);g.lineTo(x,y+20);g.arc(x,y,20,Math.PI/2,0,true);g.closePath();g.fill();
     g.setLineDash([3,7]);g.strokeStyle='#555';g.lineWidth=2;g.strokeRect(x+28,y+28,cw-56,ch-56);g.setLineDash([]);g.fillStyle='#1b1b1b';g.textAlign='center';
-    fit(g,'★ PRA-NATAL ★',w/2,y+138,640,96,BEB);fit(g,'GESBA VICTORY 2026',w/2,y+232,640,86,BEB);
+    fit(g,'★ MERRY CHRISTMAS ★',w/2,y+140,680,92,BEB);fit(g,'KAMU ADALAH TERANG DUNIA',w/2,y+222,640,52,BEB);
     g.strokeStyle='#1b1b1b';g.lineWidth=2;g.strokeRect(x+50,y+262,cw-100,84);g.beginPath();g.moveTo(x+cw-270,y+262);g.lineTo(x+cw-270,y+346);g.moveTo(x+cw-160,y+262);g.lineTo(x+cw-160,y+346);g.stroke();
     g.font=`28px ${MONO}`;g.fillText('20.12.2026',x+225,y+304);g.font=`16px ${MONO}`;g.fillText('15.00 WITA · ADMIT ONE',x+225,y+332);g.fillText('ROW',x+cw-215,y+284);g.fillText('SEAT',x+cw-105,y+284);g.font=`40px ${BEB}`;g.fillText('20',x+cw-215,y+332);g.fillText('26',x+cw-105,y+332)},
   photo(g,x,y,w,h,img){perf(g,x,y,w,h,14,6,22,'#f3eee2','#121212');if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#444';g.fillRect(x,y,w,h)}},
   side(g,i,x,y,w,h){g.fillStyle='rgba(210,200,170,.8)';starPath(g,i%2?x+w+12:x-12,y+h+16,10)},
-  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#e9e1cc';if(g.letterSpacing!==undefined)g.letterSpacing='5px';fit(g,'KAMU ADALAH TERANG DUNIA',w/2,fy+100,760,30,SER,'600 ');if(g.letterSpacing!==undefined)g.letterSpacing='0px'}},
+  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#e9e1cc';if(g.letterSpacing!==undefined)g.letterSpacing='5px';fit(g,'PRA-NATAL · GESBA VICTORY',w/2,fy+100,760,28,SER,'600 ');if(g.letterSpacing!==undefined)g.letterSpacing='0px'}},
  hitam:{head:80,foot:170,gap:30,fx:'kontras',
   bg(g,w,h){g.fillStyle='#150f18';g.fillRect(0,0,w,h)},
   top(g,w){},
   photo(g,x,y,w,h,img){if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#2a2430';g.fillRect(x,y,w,h)}},
   side(g,i,x,y,w,h){g.fillStyle='#f2ece4';if(g.letterSpacing!==undefined)g.letterSpacing='6px';
-    if(i===0){g.save();g.translate(x+w+48,y+30);g.rotate(Math.PI/2);g.textAlign='left';g.font=`italic 600 34px ${SER}`;g.fillText('KAMU ADALAH TERANG DUNIA',0,0);g.restore()}
-    if(i===N-1){g.save();g.translate(x-40,y+h-20);g.rotate(-Math.PI/2);g.textAlign='left';g.font=`italic 600 34px ${SER}`;g.fillText('PRA-NATAL · 2026',0,0);g.restore()}if(g.letterSpacing!==undefined)g.letterSpacing='0px'},
+    if(i===0){g.save();g.translate(x+w+48,y+30);g.rotate(Math.PI/2);g.textAlign='left';g.font=`italic 600 34px ${SER}`;g.fillText('MERRY CHRISTMAS',0,0);g.restore()}
+    if(i===N-1){g.save();g.translate(x-40,y+h-20);g.rotate(-Math.PI/2);g.textAlign='left';g.font=`italic 600 34px ${SER}`;g.fillText('KAMU ADALAH TERANG DUNIA',0,0);g.restore()}if(g.letterSpacing!==undefined)g.letterSpacing='0px'},
   bottom(g,w,fy,fh){g.strokeStyle='#f2ece4';g.lineWidth=3;const x=w-110,y=fy+70;for(let i=0;i<4;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(x-Math.cos(a)*18,y-Math.sin(a)*18);g.lineTo(x+Math.cos(a)*18,y+Math.sin(a)*18);g.stroke()}}},
  klasik:{head:64,foot:170,gap:24,fx:'asli',
   bg(g,w,h){g.fillStyle='#f6f5f1';g.fillRect(0,0,w,h)},top(g,w){},
   photo(g,x,y,w,h,img){if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#ddd';g.fillRect(x,y,w,h)}},
-  bottom(g,w,fy,fh){g.textAlign='left';g.fillStyle='#1d1d1d';g.font=`64px ${BEB}`;g.fillText('VICTORY',96,fy+100);const vw=g.measureText('VICTORY').width;g.fillStyle='#d9662c';g.font=`52px ${SCR}`;g.fillText('classics',110+vw,fy+96);
-    g.fillStyle='#666';g.font=`italic 20px ${SER}`;g.fillText('Pra-Natal GESBA Victory Wulurmaatus · 20.12.2026',96,fy+136)}},
- victory:{head:64,foot:150,gap:26,fx:'bw',
+  bottom(g,w,fy,fh){g.textAlign='left';g.fillStyle='#1d1d1d';g.font=`64px ${BEB}`;g.fillText('MERRY',96,fy+100);const vw=g.measureText('MERRY').width;g.fillStyle='#d9662c';g.font=`56px ${SCR}`;g.fillText('Christmas',110+vw,fy+96);
+    g.fillStyle='#666';g.font=`italic 20px ${SER}`;g.fillText('Kamu adalah terang dunia · Pra-Natal GESBA Victory',96,fy+136)}},
+ victory:{head:64,foot:190,gap:26,fx:'bw',
   bg(g,w,h){g.fillStyle='#ea4a1f';g.fillRect(0,0,w,h);g.fillStyle='#141414';
     for(const [x,rot] of [[46,-Math.PI/2],[w-46,-Math.PI/2]])for(let y=200;y<h-40;y+=300){g.save();g.translate(x,y);g.rotate(rot);g.textAlign='center';g.font=`700 46px ${SER}`;g.fillText('Victory.',0,14);g.font=`italic 15px ${SER}`;g.fillText('Pra-Natal',150,-4);g.fillText('GESBA 2026',150,14);g.restore()}},
   top(g,w){},photo(g,x,y,w,h,img){if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#333';g.fillRect(x,y,w,h)}},
-  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#141414';fit(g,'Kamu adalah terang dunia.',w/2,fy+90,700,40,SER,'italic 700 ')}},
+  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#141414';fit(g,'Merry Christmas.',w/2,fy+86,700,52,SER,'700 ');fit(g,'Kamu adalah terang dunia',w/2,fy+128,600,26,SER,'italic ')}},
  retro:{head:210,foot:320,gap:56,fx:'vintage',
   bg(g,w,h){const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#ddd4c2');gr.addColorStop(1,'#cfc4ae');g.fillStyle=gr;g.fillRect(0,0,w,h);paperNoise(g,w,h,.06,9)},
-  top(g,w){g.fillStyle='#2a2622';g.textAlign='left';g.font=`700 46px ${INTER}`;g.fillText('victory',70,120);
+  top(g,w){g.fillStyle='#2a2622';g.textAlign='left';g.font=`700 44px ${INTER}`;g.fillText('merry christmas',70,112);g.font=`italic 600 26px ${SER}`;g.fillText('kamu adalah terang dunia',72,150);
     g.save();g.translate(w-230,50);g.rotate(.04);g.fillStyle='#e9dfc9';g.fillRect(0,0,170,110);g.strokeStyle='#8a7d66';g.lineWidth=2;g.setLineDash([4,4]);g.strokeRect(8,8,154,94);g.setLineDash([]);g.fillStyle='#4a4136';g.font=`700 18px ${INTER}`;g.fillText('POSTCARD',22,40);g.font=`italic 15px ${SER}`;g.fillText('dari Wulurmaatus',22,68);g.fillText('20 · 12 · 26',22,90);g.restore()},
   photo(g,x,y,w,h,img,i){const k=i%3;
     if(k===0){g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=16;g.shadowOffsetY=8;g.fillStyle='#2b2826';rrect(g,x-30,y-30,w+100,h+60,22);g.fill();g.restore();g.fillStyle='#0d0d0d';rrect(g,x-8,y-8,w+16,h+16,16);g.fill();
@@ -503,17 +503,17 @@ Object.assign(TPL,{
   side(g,i,x,y,w,h){if(i%3===1){const cx=x-20,cy=y+30;const gr=g.createRadialGradient(cx-8,cy-8,4,cx,cy,44);gr.addColorStop(0,'#f2d58a');gr.addColorStop(1,'#a77c35');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,44,0,7);g.fill();
       g.strokeStyle='#7a5a22';g.lineWidth=3;g.beginPath();g.moveTo(cx,cy+24);g.lineTo(cx,cy-24);for(let j=0;j<4;j++){g.moveTo(cx,cy+14-j*12);g.quadraticCurveTo(cx+14,cy+6-j*12,cx+18,cy-2-j*12);g.moveTo(cx,cy+14-j*12);g.quadraticCurveTo(cx-14,cy+6-j*12,cx-18,cy-2-j*12)}g.stroke()}
     if(i===0)sparkle(g,x-6,y-24,30,'#c9a14a');if(i===2)sparkle(g,x+w+30,y+h+10,26,'#c9a14a')},
-  bottom(g,w,fy,fh){const x=w/2-150,y=fy+70;g.save();g.rotate(-.03);g.fillStyle='#1d1b19';rrect(g,x,y,300,180,14);g.fill();g.fillStyle='#eee6d4';g.fillRect(x+20,y+20,260,70);g.fillStyle='#1d1b19';g.font=`700 22px ${INTER}`;g.textAlign='center';g.fillText('TERANG DUNIA',w/2,y+62);
+  bottom(g,w,fy,fh){const x=w/2-150,y=fy+70;g.save();g.rotate(-.03);g.fillStyle='#1d1b19';rrect(g,x,y,300,180,14);g.fill();g.fillStyle='#eee6d4';g.fillRect(x+20,y+20,260,70);g.fillStyle='#1d1b19';g.font=`700 22px ${INTER}`;g.textAlign='center';g.fillText('PRA-NATAL 2026',w/2,y+62);
     g.strokeStyle='#eee6d4';g.lineWidth=4;[[x+95,y+130],[x+205,y+130]].forEach(([a,b])=>{g.beginPath();g.arc(a,b,22,0,7);g.stroke()});g.fillStyle='#555';g.fillRect(x+70,y+150,160,12);g.restore()}},
  struk:{head:560,foot:520,gap:30,fx:'bw',
   bg(g,w,h){g.fillStyle='#fafafa';g.fillRect(0,0,w,h);seed=31;for(let i=0;i<14;i++){const x=rnd()*w,y=rnd()*h,gr=g.createLinearGradient(x,y,x+180,y+260);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.045)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}paperNoise(g,w,h,.05,2)},
-  top(g,w){g.textAlign='center';g.fillStyle='#111';g.font=`800 104px ${INTER}`;g.fillText('NATAL',w/2,150);g.font=`italic 600 64px ${SER}`;g.fillText('tetap terang',w/2,214);
+  top(g,w){g.textAlign='center';g.fillStyle='#111';g.font=`800 82px ${INTER}`;g.fillText('MERRY CHRISTMAS',w/2,146,760);g.font=`italic 600 50px ${SER}`;g.fillText('kamu adalah terang dunia',w/2,206);
     g.font=`600 24px ${MONO}`;g.fillText('DAFTAR LAGU',w/2,272);g.font=`20px ${MONO}`;g.fillText('MINGGU, 20 DES 2026 · 15.00 WITA',w/2,302);
     const dash=y=>{g.setLineDash([8,6]);g.strokeStyle='#333';g.lineWidth=2;g.beginPath();g.moveTo(110,y);g.lineTo(w-110,y);g.stroke();g.setLineDash([])};dash(328);
     g.font=`24px ${MONO}`;[['MALAM KUDUS','03:12'],['HAI MARI BERHIMPUN','02:48'],['JOY TO THE WORLD','02:35']].forEach(([a,b],i)=>{g.textAlign='left';g.fillText(a,120,370+i*36);g.textAlign='right';g.fillText(b,w-120,370+i*36)});
     dash(470);g.textAlign='left';g.font=`700 24px ${MONO}`;g.fillText('TOTAL',120,506);g.textAlign='right';g.fillText('08:35',w-120,506);dash(526)},
   photo(g,x,y,w,h,img){if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#ccc';g.fillRect(x,y,w,h)}},
-  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#111';g.font=`italic 20px ${MONO}`;g.fillText('KAMU ADALAH TERANG DUNIA',w/2,fy+50);
+  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#111';g.font=`italic 20px ${MONO}`;g.fillText('PRA-NATAL · GESBA VICTORY',w/2,fy+50);
     g.setLineDash([8,6]);g.strokeStyle='#333';g.lineWidth=2;g.beginPath();g.moveTo(110,fy+72);g.lineTo(w-110,fy+72);g.stroke();
     const q=pimg('qr');if(q)g.drawImage(q,w/2-110,fy+100,220,220);g.beginPath();g.moveTo(110,fy+348);g.lineTo(w-110,fy+348);g.stroke();g.setLineDash([]);
     g.font=`20px ${MONO}`;g.fillText('SCAN · COBA PHOTOBOOTH-NYA',w/2,fy+384);g.fillText('GESBA VICTORY WULURMAATUS',w/2,fy+414)}},
@@ -524,21 +524,21 @@ Object.assign(TPL,{
   photo(g,x,y,w,h,img){if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#8a3a46';g.fillRect(x,y,w,h)}},
   side(g,i,x,y,w,h){const p=16,sp=26,r=11;const bead=(a,b)=>{const gr=g.createRadialGradient(a-4,b-4,1,a,b,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.6,'#f2dde0');gr.addColorStop(1,'#b99aa0');g.fillStyle=gr;g.beginPath();g.arc(a,b,r,0,7);g.fill()};
     for(let t=x-p;t<=x+w+p;t+=sp){bead(t,y-p);bead(t,y+h+p)}for(let t=y-p+sp;t<y+h+p;t+=sp){bead(x-p,t);bead(x+w+p,t)}sparkle(g,i%2?x-36:x+w+36,y+h*.3,22,'#f7dfe3')},
-  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#f7dfe3';fit(g,'Terang Dunia',w/2,fy+92,700,80,SCR);wave(g,w/2-280,fy+150,560,56,'rgba(247,223,227,.85)',70);
-    g.fillStyle='rgba(247,223,227,.35)';g.fillRect(w/2-280,fy+196,560,4);g.fillStyle='#f7dfe3';g.fillRect(w/2-280,fy+196,330,4);g.beginPath();g.arc(w/2+50,fy+198,9,0,7);g.fill();player(g,w/2,fy+262,'#f7dfe3','#f7dfe3','#5a0c18')}},
+  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#f7dfe3';fit(g,'Merry Christmas',w/2,fy+84,720,78,SCR);fit(g,'Kamu adalah terang dunia',w/2,fy+124,600,26,SER,'italic 600 ');wave(g,w/2-280,fy+166,560,56,'rgba(247,223,227,.85)',70);
+    g.fillStyle='rgba(247,223,227,.35)';g.fillRect(w/2-280,fy+210,560,4);g.fillStyle='#f7dfe3';g.fillRect(w/2-280,fy+210,330,4);g.beginPath();g.arc(w/2+50,fy+212,9,0,7);g.fill();player(g,w/2,fy+274,'#f7dfe3','#f7dfe3','#5a0c18')}},
  gelombang:{head:200,foot:320,gap:56,fx:'cerah',
   bg(g,w,h){g.fillStyle='#2a48b0';g.fillRect(0,0,w,h);seed=13;for(let i=0;i<26;i++)daisy(g,rnd()*w,rnd()*h,14+rnd()*8)},
   top(g,w){g.save();g.translate(170,100);g.rotate(-.08);g.fillStyle='#ffd23f';g.beginPath();g.ellipse(0,0,120,52,0,0,7);g.fill();g.fillStyle='#2a48b0';g.font=`64px ${BEB}`;g.textAlign='center';g.fillText('TERANG!',0,22);g.restore();
     g.fillStyle='#ffb24a';g.font=`700 26px ${INTER}`;g.textAlign='right';g.fillText('gesba victory',w-80,92);g.fillStyle='#fff';g.font=`500 20px ${INTER}`;g.fillText('pra-natal 2026',w-80,124)},
   photo(g,x,y,w,h,img,i){const cols=['#ff7ab6','#ffd23f','#fff','#7ee0ff'];g.fillStyle=cols[i%4];wavyRect(g,x-18,y-18,w+36,h+36,7,26);g.fill();if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#cfd8ff';g.fillRect(x,y,w,h)}},
   side(g,i,x,y,w,h){if(i===0)emoji(g,'😄',x-10,y+h-20,70,-.2);if(i===1)daisy(g,x+w+20,y+30,26);if(i===2)emoji(g,'⭐',x-14,y+40,56,.2)},
-  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#fff';g.save();g.translate(w/2,fy+140);g.rotate(-.05);g.font=`120px ${BEB}`;g.fillText('JADILAH TERANG',0,0);g.restore();
-    g.fillStyle='#ffd23f';g.font=`600 26px ${INTER}`;g.fillText('#KamuAdalahTerangDunia',w/2,fy+210)}},
+  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#fff';g.save();g.translate(w/2,fy+140);g.rotate(-.05);g.font=`118px ${BEB}`;g.fillText('MERRY CHRISTMAS',0,0,760);g.restore();
+    g.fillStyle='#ffd23f';g.font=`600 30px ${INTER}`;g.fillText('Kamu adalah terang dunia',w/2,fy+212)}},
  musik:{head:150,foot:430,gap:40,fx:'asli',
   bg(g,w,h){g.fillStyle='#fbfbfa';g.fillRect(0,0,w,h)},
   top(g,w){g.fillStyle='#111';g.beginPath();g.arc(110,80,22,0,7);g.fill();g.fillStyle='#fbfbfa';for(let i=0;i<3;i++){g.fillRect(98,70+i*8,24-i*4,3)}g.fillStyle='#111';g.textAlign='left';g.font=`700 28px ${INTER}`;g.fillText('Victory',145,90);wave(g,320,80,480,42,'#9a9a9a',48,7)},
   photo(g,x,y,w,h,img){g.fillStyle='#111';g.fillRect(x-4,y-4,w+8,h+8);if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#ddd';g.fillRect(x,y,w,h)}},
-  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#111';g.font=`700 38px ${INTER}`;g.fillText('Kamu Adalah Terang Dunia',w/2,fy+80);g.fillStyle='#777';g.font=`500 24px ${INTER}`;g.fillText('GESBA Victory Wulurmaatus · Pra-Natal',w/2,fy+118);
+  bottom(g,w,fy,fh){g.textAlign='center';g.fillStyle='#111';g.font=`700 38px ${INTER}`;g.fillText('Merry Christmas',w/2,fy+80);g.fillStyle='#777';g.font=`500 24px ${INTER}`;g.fillText('Kamu adalah terang dunia · GESBA Victory',w/2,fy+118);
     g.fillStyle='#ddd';g.fillRect(110,fy+170,w-220,6);g.fillStyle='#111';g.fillRect(110,fy+170,(w-220)*.55,6);g.beginPath();g.arc(110+(w-220)*.55,fy+173,11,0,7);g.fill();g.font=`500 18px ${INTER}`;g.textAlign='left';g.fillText('2:30',110,fy+206);g.textAlign='right';g.fillText('4:20',w-110,fy+206);
     player(g,w/2,fy+270,'#111','#111','#fbfbfa')}},
  digicam:{head:96,foot:320,gap:84,fx:'pudar',
@@ -547,7 +547,7 @@ Object.assign(TPL,{
   photo(g,x,y,w,h,img){camBody(g,x,y,w,h,false);g.fillStyle='#666';g.font=`600 18px ${INTER}`;g.textAlign='left';g.fillText('T   W',x+w-40,y-8);if(img)g.drawImage(img,x,y,w,h);else{g.fillStyle='#333';g.fillRect(x,y,w,h)}},
   side(g,i,x,y,w,h){if(i===1){g.fillStyle='#2b3350';g.save();g.translate(x-20,y+h+10);g.rotate(-.2);starPath(g,0,0,50);g.restore()}if(i===2){g.save();g.translate(x+w+40,y+20);sparkle(g,0,0,52,'#c9a44e');g.restore()}if(i===0)emoji(g,'🎧',x-10,y-10,70,-.2)},
   bottom(g,w,fy,fh){g.save();g.translate(w/2,fy+150);g.rotate(-.04);g.fillStyle='#f4efe4';g.beginPath();seed=6;const n=22;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,r=(i%2?120:140)+rnd()*12;g.lineTo(Math.cos(a)*r*1.9,Math.sin(a)*r*.75)}g.closePath();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=14;g.fill();g.shadowBlur=0;
-    g.fillStyle='#2b3350';g.textAlign='center';g.font=`64px ${BEB}`;g.fillText('TERANG DUNIA',0,12);g.font=`italic 20px ${SER}`;g.fillText('pra-natal gesba victory',0,46);g.restore()}}
+    g.fillStyle='#2b3350';g.textAlign='center';g.font=`64px ${BEB}`;g.fillText('MERRY CHRISTMAS',0,10,400);g.font=`italic 600 22px ${SER}`;g.fillText('kamu adalah terang dunia',0,46);g.restore()}}
 });
 /* filter bawaan tiap frame */
 Object.assign(TPL.terang,{fx:'emas'});Object.assign(TPL.pinus,{fx:'cerah'});Object.assign(TPL.koran,{fx:'bw'});Object.assign(TPL.pita,{fx:'hangat'});Object.assign(TPL.argyle,{fx:'cerah'});
