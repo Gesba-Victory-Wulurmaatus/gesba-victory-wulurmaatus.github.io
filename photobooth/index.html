@@ -68,6 +68,9 @@ section[hidden]{display:none}
 .shutter{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 .snap{appearance:none;width:76px;height:76px;border-radius:50%;border:4px solid var(--ink);background:radial-gradient(circle,#fff 55%,transparent 57%);cursor:pointer;padding:0}
 .snap:disabled{opacity:.4}
+.snapw{display:grid;justify-items:center;gap:6px}.snapw small{font-size:12px;color:var(--dim)}
+.vnote{margin:-4px 0 0;text-align:center;font-size:14px;color:var(--gold);font-weight:600}
+.more{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}.more summary{cursor:pointer;font-weight:600;color:var(--ink);list-style:none;display:flex;justify-content:space-between}.more summary::after{content:"＋";color:var(--gold)}.more[open] summary::after{content:"－"}.more summary::-webkit-details-marker{display:none}.more>div{margin-top:12px}
 .link{appearance:none;background:none;border:0;color:var(--dim);font-weight:500;padding:10px;cursor:pointer;justify-self:start}
 .link.r{justify-self:end;color:var(--gold)}.link:disabled{opacity:.35}
 /* edit */
@@ -114,49 +117,52 @@ section[hidden]{display:none}
 <header>
   <p class="brand">Photobooth</p>
   <p class="sub">Pra-Natal · GESBA Victory</p>
-  <ol class="steps" id="steps"><li data-s="1"><i>1</i>Foto</li><li data-s="2"><i>2</i>Edit</li><li data-s="3"><i>3</i>Simpan</li></ol>
+  <ol class="steps" id="steps"><li data-s="1"><i>1</i>Foto</li><li data-s="2"><i>2</i>Hias</li><li data-s="3"><i>3</i>Simpan</li></ol>
 </header>
 
 <section id="sStart">
   <div class="hero"><canvas id="heroCv" width="300" height="900" aria-hidden="true"></canvas></div>
-  <div><p class="lbl">Jumlah pose</p>
-    <div class="seg" id="cnt"><button type="button" data-v="2" aria-pressed="false">2 pose</button><button type="button" data-v="3" aria-pressed="false">3 pose</button><button type="button" data-v="4" aria-pressed="true">4 pose</button></div></div>
-  <p class="note">Tiap pose difoto satu per satu dengan hitung mundur 3 detik. Gerakan selama hitung mundur ikut terekam untuk versi video.</p>
+  <div><p class="lbl">Mau berapa foto?</p>
+    <div class="seg" id="cnt"><button type="button" data-v="2" aria-pressed="false">2 foto</button><button type="button" data-v="3" aria-pressed="false">3 foto</button><button type="button" data-v="4" aria-pressed="true">4 foto</button></div></div>
+  <p class="note">Kamu difoto satu per satu. Tiap foto ada hitungan 3, 2, 1.</p>
   <div class="bar"><div><button class="btn" id="useUp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/></svg>Galeri</button>
-    <button class="btn pri" id="useCam" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Buka kamera</button></div></div>
+    <button class="btn pri" id="useCam" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Mulai foto</button></div></div>
   <input type="file" id="file" accept="image/*" multiple hidden>
 </section>
 
 <section id="sCam" hidden>
   <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><span class="tag" id="ctag">Pose 1</span><span class="rec"><i></i>REC</span><button class="flipb" id="flip" type="button" aria-label="Putar kamera depan/belakang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><path d="M9.2 12.2a3 3 0 0 1 5.3-1.4M14.8 13.8a3 3 0 0 1-5.3 1.4"/><path d="M14.6 9v1.9h-1.9M9.4 17v-1.9h1.9"/></svg></button><div class="cd" id="cd"></div><div class="flash" id="flash"></div></div>
   <div class="shots" id="shots"></div>
-  <p class="note" id="msg">Atur gaya, lalu tekan tombol bulat.</p>
-  <div class="shutter"><button class="link" id="cancel" type="button">Batal</button><button class="snap" id="shoot" type="button" aria-label="Ambil foto"></button><button class="link r" id="next" type="button" disabled>Lanjut</button></div>
+  <p class="note" id="msg">Gaya dulu, lalu ketuk tombol putih.</p>
+  <div class="shutter"><button class="link" id="cancel" type="button">Batal</button><span class="snapw"><button class="snap" id="shoot" type="button" aria-label="Ambil foto"></button><small>Ketuk untuk foto</small></span><button class="link r" id="next" type="button" disabled>Lanjut</button></div>
 </section>
 
 <section id="sEdit" hidden>
   <div class="pv" id="pv"><canvas id="cv"></canvas></div>
-  <div class="seg" role="tablist" id="tabs"><button type="button" role="tab" data-t="tpl" aria-selected="true">Template</button><button type="button" role="tab" data-t="fx" aria-selected="false">Filter</button><button type="button" role="tab" data-t="st" aria-selected="false">Stiker</button></div>
+  <div class="seg" role="tablist" id="tabs"><button type="button" role="tab" data-t="tpl" aria-selected="true">Bingkai</button><button type="button" role="tab" data-t="fx" aria-selected="false">Warna</button><button type="button" role="tab" data-t="st" aria-selected="false">Stiker</button></div>
   <div class="panel" id="p_tpl" role="tabpanel"><div class="opts" id="themes"></div></div>
   <div class="panel" id="p_fx" role="tabpanel" hidden><div class="opts" id="fx"></div></div>
   <div class="panel" id="p_st" role="tabpanel" hidden><div class="emos" id="emos"></div>
     <div class="selbar" id="selbar" hidden><span>Ukuran</span><input type="range" id="esize" min="50" max="360" value="130" aria-label="Ukuran stiker"><button type="button" id="edel">Hapus</button></div>
-    <p class="hint">Ketuk stiker untuk menempel. Geser untuk memindah, cubit dua jari untuk ukuran dan putar.</p></div>
-  <div class="bar"><div><button class="btn" id="again" type="button">Foto ulang</button><button class="btn pri" id="toSave" type="button">Lanjut simpan</button></div></div>
+    <p class="hint">Ketuk stiker untuk menempel. Geser untuk pindah. Atur besar-kecil dengan garis di atas.</p></div>
+  <div class="bar"><div><button class="btn" id="again" type="button">Ulangi</button><button class="btn pri" id="toSave" type="button">Selesai</button></div></div>
 </section>
 
 <section id="sSave" hidden>
-  <button class="link" id="backEdit" type="button" style="padding:0;margin:-4px 0 -4px">‹ Kembali ke edit</button>
-  <div class="seg" id="kind"><button type="button" data-v="foto" aria-pressed="true">Foto</button><button type="button" data-v="video" aria-pressed="false">Video strip</button></div>
+  <button class="link" id="backEdit" type="button" style="padding:0;margin:-4px 0 -4px">‹ Kembali hias</button>
+  <div class="seg" id="kind"><button type="button" data-v="foto" aria-pressed="true">Foto</button><button type="button" data-v="video" aria-pressed="false">Foto bergerak</button></div>
   <div class="out" id="out"><img id="outImg" alt="Pratinjau hasil"><canvas id="outCv" hidden></canvas><video id="outVid" playsinline loop muted hidden></video><div class="busy" id="busy" hidden><span id="busyTxt">Menyiapkan…</span><div class="prog"><i id="progBar"></i></div></div></div>
-  <div><p class="lbl">Format</p><div class="fmts" id="fmts" role="radiogroup">
-    <button class="fmt" type="button" role="radio" data-v="strip" aria-checked="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="2.5" width="8" height="19" rx="1"/><path d="M9.5 5h5v3.5h-5zM9.5 10.2h5v3.5h-5zM9.5 15.4h5v3.5h-5z"/></svg></span><span><b>Strip</b><small>File strip utuh, pas untuk dicetak</small></span><span class="rd"></span></button>
-    <button class="fmt" type="button" role="radio" data-v="kota" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3.5h6v10H9zM10 13.5c-1 1.5-1.5 3-1 5 .4 1.6 1.8 2.5 3.4 2.5H14c1.8 0 3-1.4 3-3.2v-3.3"/></svg></span><span><b>Dipegang · city view</b><small>Story 9:16, strip dipegang di suasana kota malam</small></span><span class="rd"></span></button>
-    <button class="fmt" type="button" role="radio" data-v="latar" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l5 7h-2.5l4 5.5h-3l3.5 5H5l3.5-5h-3l4-5.5H7z"/></svg></span><span><b>Latar Natal</b><small>Story 9:16, strip di latar pohon dan lampu</small></span><span class="rd"></span></button>
+  <p class="vnote" id="vnote" hidden></p>
+  <div><p class="lbl">Pilih tampilan</p><div class="fmts" id="fmts" role="radiogroup">
+    <button class="fmt" type="button" role="radio" data-v="strip" aria-checked="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="2.5" width="8" height="19" rx="1"/><path d="M9.5 5h5v3.5h-5zM9.5 10.2h5v3.5h-5zM9.5 15.4h5v3.5h-5z"/></svg></span><span><b>Strip saja</b><small>Bagus untuk dicetak</small></span><span class="rd"></span></button>
+    <button class="fmt" type="button" role="radio" data-v="kota" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3.5h6v10H9zM10 13.5c-1 1.5-1.5 3-1 5 .4 1.6 1.8 2.5 3.4 2.5H14c1.8 0 3-1.4 3-3.2v-3.3"/></svg></span><span><b>Dipegang tangan</b><small>Untuk Story WA, IG, FB</small></span><span class="rd"></span></button>
+    <button class="fmt" type="button" role="radio" data-v="latar" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l5 7h-2.5l4 5.5h-3l3.5 5H5l3.5-5h-3l4-5.5H7z"/></svg></span><span><b>Latar Natal</b><small>Untuk Story WA, IG, FB</small></span><span class="rd"></span></button>
   </div></div>
-  <div id="bgBox" hidden><p class="lbl">Latar</p><div class="bgs" id="bgs"></div></div>
+  <details class="more"><summary>Atur lainnya</summary>
+  <div id="bgBox" hidden><p class="lbl">Gambar latar</p><div class="bgs" id="bgs"></div></div>
   <div><p class="lbl">Jumlah strip</p><div class="seg" id="dbl"><button type="button" data-v="1" aria-pressed="true">1 strip</button><button type="button" data-v="2" aria-pressed="false">2 strip</button></div></div>
-  <div class="bar"><div><button class="btn" id="share" type="button">Bagikan</button><button class="btn pri" id="dl" type="button">Unduh</button></div></div>
+  </details>
+  <div class="bar"><div><button class="btn" id="dl" type="button">Simpan</button><button class="btn pri" id="share" type="button">Kirim / Bagikan</button></div></div>
 </section>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -184,16 +190,16 @@ function paintShots(){const el=$('shots');el.style.gridTemplateColumns=`repeat($
   for(let i=0;i<N;i++){const b=document.createElement('button');b.type='button';b.textContent=i+1;b.setAttribute('aria-label',`Pose ${i+1}${shots[i]?' (sudah, ketuk untuk ulang)':''}`);
     if(shots[i]){b.style.backgroundImage=`url(${shots[i].toDataURL('image/jpeg',.6)})`;b.classList.add('on')}
     if(i===cur)b.classList.add('cur');b.onclick=()=>{if(busy)return;cur=i;sync()};el.appendChild(b)}}
-function sync(){paintShots();const done=shots.filter(Boolean).length;$('ctag').textContent=`Pose ${cur+1} / ${N}`;
+function sync(){paintShots();const done=shots.filter(Boolean).length;$('ctag').textContent=`Foto ${cur+1} / ${N}`;
   $('shoot').setAttribute('aria-label',shots[cur]?`Foto ulang pose ${cur+1}`:`Foto pose ${cur+1}`);$('next').disabled=done<N;
-  $('msg').textContent=done===N?'Semua pose terisi. Ketuk kotak kecil untuk mengulang satu pose, atau Lanjut.':shots[cur]?`Pose ${cur+1} akan difoto ulang.`:`Atur gaya untuk pose ${cur+1}, lalu tekan tombol bulat.`}
+  $('msg').textContent=done===N?'Semua foto selesai. Mau ulang satu foto? Ketuk kotak kecilnya.':shots[cur]?`Foto ${cur+1} akan diulang.`:`Foto ${cur+1} dari ${N}. Gaya dulu, lalu ketuk tombol putih.`}
 $('useCam').onclick=async()=>{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia di browser ini. Pakai Galeri ya.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak bisa dibuka di sini. Pakai Dari galeri ya.');return}
   if(!await startCam())return;
   {const L=layout('terang',N),r=PW/L.ph,c=$('cam');c.style.aspectRatio=`${PW}/${L.ph}`;c.style.width=`min(100%, calc((100svh - 400px) * ${r.toFixed(3)}))`;c.style.margin='0 auto'}
   shots=Array(N).fill(null);clips=Array(N).fill(null);cur=0;show('sCam');sync()};
 async function startCam(){stopCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false})}
-  catch(e){toast(facing==='user'?'Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau pakai Galeri.':'Kamera belakang tidak bisa dibuka.');return false}
+  catch(e){toast(facing==='user'?'Kamera belum diizinkan. Ketuk Izinkan saat ditanya, atau pakai Galeri.':'Kamera belakang tidak bisa dibuka.');return false}
   $('vid').srcObject=stream;$('vid').style.transform=facing==='user'?'scaleX(-1)':'none';return true}
 $('flip').onclick=async()=>{if(busy)return;const old=facing;facing=facing==='user'?'environment':'user';if(!await startCam()){facing=old;await startCam()}};
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
@@ -201,14 +207,15 @@ $('cancel').onclick=()=>{busy=false;stopCam();show('sStart')};
 let actx=null;document.addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume()}catch(e){}},true);
 function beep(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),v=actx.createGain();o.frequency.value=f;v.gain.value=.08;o.connect(v);v.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
 function grab(v){const k=Math.min(1,640/v.videoWidth);return new Promise(r=>crop(v,v.videoWidth,v.videoHeight,facing==='user',Math.round(v.videoWidth*k),Math.round(v.videoHeight*k)).toBlob(b=>r(b),'image/jpeg',.75))}
-$('shoot').onclick=async()=>{if(busy)return;busy=true;$('shoot').disabled=true;$('next').disabled=true;const v=$('vid'),frames=[],idx=cur;
+$('shoot').onclick=async()=>{if(busy)return;const retake=!!shots[cur]||shots.filter(Boolean).length===N;busy=true;$('shoot').disabled=true;$('next').disabled=true;const v=$('vid'),frames=[],idx=cur;
   $('cam').classList.add('on');let rec=true;(async()=>{while(rec){const t0=performance.now();const b=await grab(v);if(b)frames.push({b,t:t0});await wait(Math.max(0,66-(performance.now()-t0)))}})();
   for(let n=3;n>0&&busy;n--){$('cd').textContent=n;beep(660,.08);await wait(800)}
   $('cd').textContent='';if(!busy){rec=false;$('cam').classList.remove('on');return}
   shots[idx]=crop(v,v.videoWidth,v.videoHeight,facing==='user',v.videoWidth,v.videoHeight);beep(1200,.12);
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   await wait(450);rec=false;$('cam').classList.remove('on');clips[idx]=frames;
-  const empty=shots.findIndex(s=>!s);if(empty>=0)cur=empty;busy=false;$('shoot').disabled=false;sync()};
+  const empty=shots.findIndex(s=>!s);if(empty>=0)cur=empty;busy=false;$('shoot').disabled=false;sync();
+  if(empty<0&&!retake){$('msg').textContent='Semua foto selesai! Lanjut ke hias…';await wait(900);if(shots.every(Boolean)&&!$('sCam').hidden){stopCam();openEditor()}}};
 $('next').onclick=()=>{if(shots.filter(Boolean).length<N)return;stopCam();openEditor()};
 $('useUp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const fs=[...(e.target.files||[])].slice(0,N);e.target.value='';if(!fs.length)return;
@@ -470,7 +477,7 @@ $('pv').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const
 ['pointerup','pointercancel'].forEach(ev=>$('pv').addEventListener(ev,e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null}));
 async function rebuild(){await fontsReady();base=drawStrip();render()}
 async function openEditor(){emos=[];sel=-1;syncSel();fxCache.clear();slotCache.clear();clipCache.clear();await rebuild();paintFx();show('sEdit')}
-$('again').onclick=()=>{if(!confirm('Foto ulang semua pose? Hasil edit sekarang akan hilang.'))return;shots=[];clips=[];show('sStart')};
+$('again').onclick=()=>{if(!confirm('Ulangi dari awal? Foto yang sekarang akan hilang.'))return;shots=[];clips=[];show('sStart')};
 $('backEdit').onclick=()=>{vidJob++;ver++;stopLive();setBusy(null);try{$('outVid').pause()}catch(e){}show('sEdit')};
 $('toSave').onclick=()=>{sel=-1;syncSel();render();show('sSave');paintBgs();refresh()};
 
@@ -562,17 +569,17 @@ $('bgs').addEventListener('click',e=>{const b=e.target.closest('.bgb');if(!b)ret
 let outBlob=null,outName='',ver=0,vidJob=0;
 const canRec=!!(window.VideoEncoder||(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream));
 function setBusy(t,p){$('busy').hidden=t==null;if(t!=null){$('busyTxt').textContent=t;$('progBar').style.width=(p||0)+'%'}}
-function setActions(ready,p){$('dl').disabled=$('share').disabled=!ready;$('dl').textContent=ready||p==null?'Unduh':`Menyiapkan ${p}%`}
+function setActions(ready,p){$('dl').disabled=$('share').disabled=!ready;const vn=$('vnote');vn.hidden=ready||p==null;if(!vn.hidden)vn.textContent=`Foto bergerak sedang dibuat, tunggu sebentar… ${p}%`}
 let liveRaf=0;function stopLive(){cancelAnimationFrame(liveRaf);liveRaf=0;$('outCv').hidden=true}
 async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);stopLive();
-  if(kind==='video'&&!canRec){toast('Perangkat ini belum bisa membuat video. Pakai Foto ya.');$('kind').children[0].click();return}
-  if(kind==='video'){try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);stopLive();toast('Video gagal dibuat di perangkat ini. Coba Foto ya.')}}return}
+  if(kind==='video'&&!canRec){toast('HP ini belum bisa membuat foto bergerak. Pakai Foto biasa ya.');$('kind').children[0].click();return}
+  if(kind==='video'){try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);stopLive();toast('Foto bergerak gagal dibuat di HP ini. Pakai Foto biasa ya.')}}return}
   setBusy('Menyiapkan pratinjau…',0);
   const o=await composeFinal(kind==='video'&&fmt==='strip'?'strip':fmt);if(my!==ver)return;
   const b=await new Promise(r=>o.toBlob(r,'image/jpeg',.93));if(my!==ver)return;
   $('outImg').src=URL.createObjectURL(b);$('outImg').hidden=false;$('outVid').hidden=true;
   if(kind==='foto'){const pb=await new Promise(r=>o.toBlob(r,'image/png'));if(my!==ver)return;outBlob=pb;outName='Photobooth Merry Christmas GESBA Victory.png';setBusy(null);setActions(true)}
-  else{try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);toast('Video gagal dibuat di perangkat ini. Coba Foto ya.')}}}}
+  else{try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);toast('Foto bergerak gagal dibuat di HP ini. Pakai Foto biasa ya.')}}}}
 
 /* ---- video strip: foto bergerak di dalam strip ---- */
 function pickMime(){for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return''}
@@ -643,12 +650,12 @@ async function makeVideo(my){
     await wait(200);await new Promise(r=>{mr.onstop=r;mr.stop()});if(!alive())return;
     blob=new Blob(recd,{type:(mr.mimeType||mime||'video/webm').split(';')[0]})}
   outBlob=blob;outName='Photobooth Merry Christmas GESBA Victory.'+(blob.type.includes('mp4')?'mp4':'webm');
-  stopLive();const v=$('outVid');v.src=URL.createObjectURL(outBlob);v.hidden=false;$('outImg').hidden=true;setBusy(null);setActions(true);try{v.play()}catch(e){}toast('Video siap. Tekan Unduh atau Bagikan.')}
+  stopLive();const v=$('outVid');v.src=URL.createObjectURL(outBlob);v.hidden=false;$('outImg').hidden=true;setBusy(null);setActions(true);try{v.play()}catch(e){}toast('Foto bergerak siap! Ketuk Kirim atau Simpan.')}
 
-$('dl').onclick=()=>{if(!outBlob)return;const u=URL.createObjectURL(outBlob),a=document.createElement('a');a.href=u;a.download=outName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);toast('Tersimpan. Cek galeri atau folder unduhan.')};
+$('dl').onclick=()=>{if(!outBlob)return;const u=URL.createObjectURL(outBlob),a=document.createElement('a');a.href=u;a.download=outName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);toast('Sudah tersimpan di HP. Cek Galeri atau folder Unduhan.')};
 $('share').onclick=async()=>{if(!outBlob)return;const f=new File([outBlob],outName,{type:outBlob.type});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Merry Christmas ✨ #KamuAdalahTerangDunia'})}catch(e){if(e&&e.name!=='AbortError')toast('Gagal membagikan. Unduh dulu lalu kirim manual.')}}
-  else{toast('Browser ini tidak bisa langsung membagikan. File diunduh, lalu kirim manual.');$('dl').click()}};
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Merry Christmas ✨ #KamuAdalahTerangDunia'})}catch(e){if(e&&e.name!=='AbortError')toast('Gagal kirim. Ketuk Simpan, lalu kirim dari Galeri.')}}
+  else{toast('HP ini tidak bisa langsung kirim. Disimpan dulu ya, lalu kirim dari Galeri.');$('dl').click()}};
 
 /* hero: contoh strip di layar awal */
 async function drawHero(){await fontsReady();const keep=theme;theme='terang';const s=drawStrip(false,[]);theme=keep;const h=$('heroCv');h.width=300;h.height=Math.round(300*s.height/s.width);h.getContext('2d').drawImage(s,0,0,h.width,h.height)}
