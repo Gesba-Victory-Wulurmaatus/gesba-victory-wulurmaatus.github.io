@@ -539,9 +539,9 @@ async function buildScene(fm,a){
   {const top=document.createElement('canvas');top.width=1;top.height=1;const tc=top.getContext('2d');tc.drawImage(bgL,140,120,800,220,0,0,1,1);const d=tc.getImageData(0,0,1,1).data,l=(d[0]*.3+d[1]*.59+d[2]*.11)/255;
     const ink=l>.58?'#2a1a0c':'#fff7e6',L=await logoTinted(ink);f.save();f.shadowColor=l>.58?'rgba(255,255,255,.5)':'rgba(0,0,0,.55)';f.shadowBlur=14;
     f.globalAlpha=.8;if(L){const h=34,w=h*L.width/L.height;f.drawImage(L,540-w/2,196,w,h)}
-    f.globalAlpha=.9;f.fillStyle=ink;f.textAlign='left';f.font=`600 26px ${UIF}`;const tx='GESBA Victory Wulurmaatus',tw=f.measureText(tx).width,x0=540-(tw+30)/2;
-    f.save();f.translate(x0+10,262);f.beginPath();f.arc(0,-8,9,Math.PI*.85,Math.PI*.15,false);f.lineTo(0,9);f.closePath();f.fill();f.globalCompositeOperation='destination-out';f.beginPath();f.arc(0,-8,3.6,0,7);f.fill();f.restore();
-    f.fillText(tx,x0+30,272);f.textAlign='center';f.globalAlpha=.75;f.font=`400 21px ${UIF}`;if(f.letterSpacing!==undefined)f.letterSpacing='1px';f.fillText('#KamuAdalahTerangDunia',540,308);f.restore()}
+    f.globalAlpha=.9;f.fillStyle=ink;f.textAlign='center';f.font=`600 25px ${UIF}`;if(f.letterSpacing!==undefined)f.letterSpacing='0.5px';
+    const tx='Photobooth Pra-Natal · GESBA Victory Wulurmaatus',tw=f.measureText(tx).width;f.fillText(tx,540,272);
+    [540-tw/2-22,540+tw/2+22].forEach(x=>{f.save();f.translate(x,263);f.beginPath();for(let i=0;i<8;i++){const r=i%2?3:10,an=i*Math.PI/4-Math.PI/2;f.lineTo(Math.cos(an)*r,Math.sin(an)*r)}f.closePath();f.fill();f.restore()});f.textAlign='center';f.globalAlpha=.75;f.font=`400 21px ${UIF}`;if(f.letterSpacing!==undefined)f.letterSpacing='1px';f.fillText('#KamuAdalahTerangDunia',540,308);f.restore()}
   return{bgL,fgL,P,S}}
 function drawScene(g,SC,strip,tmp){g.drawImage(SC.bgL,0,0);const p=paperize(strip,SC.S,tmp);
   SC.P.forEach(q=>{g.save();g.translate(q.x,q.y);g.rotate(q.rot);g.imageSmoothingQuality='high';g.drawImage(p,q.ox,q.oy,q.w,q.h);g.restore()});g.drawImage(SC.fgL,0,0)}
