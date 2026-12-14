@@ -159,16 +159,24 @@ body.edit .emos{max-height:clamp(104px,22svh,196px)}
 .savetop{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .savetop .link{padding:8px 0;font-size:14px}
 .seg.sm{padding:3px;border-radius:10px}.seg.sm button{min-height:36px;padding:6px 10px;font-size:14px}
-.savegrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;height:calc(100svh - 205px);min-height:360px}
+.savegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(100svh - 205px);min-height:360px}
 #sSave .out{min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 #sSave .out img,#sSave .out video,#sSave .out canvas{max-height:100%;max-width:100%;min-height:0;flex:0 1 auto;object-fit:contain;border-radius:10px}
 #sSave .vnote{margin:0;font-size:12px;text-align:center}
 .side{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
 .side .lbl{margin:4px 0 0;font-size:11px}
-.side .fmts{gap:6px}
-.side .fmt{grid-template-columns:30px 1fr;padding:8px;gap:8px;border-radius:12px}
-.side .fmt .ic{width:30px;height:30px;border-radius:8px}.side .fmt .ic svg{width:20px;height:20px}
-.side .fmt b{font-size:14px}
+.side .lbl em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--gold);font-weight:500}
+.side .fmts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.side .fmt{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:3px 3px 5px;border-radius:12px;text-align:center}
+.side .fmt b{font-size:10.5px;line-height:1.15;font-weight:600;color:var(--dim);letter-spacing:-.01em}
+.side .fmt[aria-checked=true] b{color:var(--ink)}
+.side .fmt .th{position:relative;display:block;aspect-ratio:9/16;max-height:22svh;border-radius:8px;overflow:hidden;background:#100b06}
+.side .fmt .th canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
+.side .fmt .th.ok canvas{opacity:1}
+.side .fmt .ic{position:absolute;inset:0;width:auto;height:auto;border-radius:0;background:none;display:grid;place-items:center;color:var(--gold)}
+.side .fmt .ic svg{width:22px;height:22px}
+.side .fmt[aria-checked=true]{box-shadow:0 0 0 1px var(--gold)}
+.side .fmt[aria-checked=true] .th::after{content:"✓";position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1a1006;font:700 11px/18px var(--ui);text-align:center}
 .side #bgBox{min-height:0;display:flex;flex-direction:column;flex:1}
 .side .bgs{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;gap:6px;overflow-y:auto;min-height:0;flex:1 1 0;padding:2px;align-content:start}
 .side .bgb{width:100%;height:auto;min-height:0;flex:none}.side .bgb img{aspect-ratio:9/16;height:auto}
@@ -216,11 +224,11 @@ body.edit .emos{max-height:clamp(104px,22svh,196px)}
   <div class="savegrid">
     <div class="out" id="out"><img id="outImg" alt="Pratinjau hasil"><canvas id="outCv" hidden></canvas><video id="outVid" playsinline loop muted hidden></video><div class="busy" id="busy" hidden><span id="busyTxt">Menyiapkan…</span><div class="prog"><i id="progBar"></i></div></div><p class="vnote" id="vnote" hidden></p></div>
     <div class="side">
-      <p class="lbl">Tampilan</p>
+      <p class="lbl">Pilih tampilan</p>
       <div class="fmts" id="fmts" role="radiogroup">
-        <button class="fmt" type="button" role="radio" data-v="strip" aria-checked="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="2.5" width="8" height="19" rx="1"/><path d="M9.5 5h5v3.5h-5zM9.5 10.2h5v3.5h-5zM9.5 15.4h5v3.5h-5z"/></svg></span><b>Strip saja</b></button>
-        <button class="fmt" type="button" role="radio" data-v="kota" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3.5h6v10H9zM10 13.5c-1 1.5-1.5 3-1 5 .4 1.6 1.8 2.5 3.4 2.5H14c1.8 0 3-1.4 3-3.2v-3.3"/></svg></span><b>Dipegang</b></button>
-        <button class="fmt" type="button" role="radio" data-v="latar" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l5 7h-2.5l4 5.5h-3l3.5 5H5l3.5-5h-3l4-5.5H7z"/></svg></span><b>Latar Natal</b></button>
+        <button class="fmt" type="button" role="radio" data-v="strip" aria-checked="true"><span class="th"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="2.5" width="8" height="19" rx="1"/><path d="M9.5 5h5v3.5h-5zM9.5 10.2h5v3.5h-5zM9.5 15.4h5v3.5h-5z"/></svg></span><canvas width="126" height="224" aria-hidden="true"></canvas></span><b>Strip</b></button>
+        <button class="fmt" type="button" role="radio" data-v="kota" aria-checked="false"><span class="th"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3.5h6v10H9zM10 13.5c-1 1.5-1.5 3-1 5 .4 1.6 1.8 2.5 3.4 2.5H14c1.8 0 3-1.4 3-3.2v-3.3"/></svg></span><canvas width="126" height="224" aria-hidden="true"></canvas></span><b>Dipegang</b></button>
+        <button class="fmt" type="button" role="radio" data-v="latar" aria-checked="false"><span class="th"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l5 7h-2.5l4 5.5h-3l3.5 5H5l3.5-5h-3l4-5.5H7z"/></svg></span><canvas width="126" height="224" aria-hidden="true"></canvas></span><b>Latar Natal</b></button>
       </div>
       <p class="lbl">Jumlah strip</p>
       <div class="seg sm" id="dbl"><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="2" aria-pressed="false">2</button></div>
@@ -686,7 +694,7 @@ function drawEmos(g,withSel){emos.forEach((m,i)=>{g.save();g.translate(m.x,m.y);
   if(m.img){const k=m.s/Math.max(m.img.width,m.img.height);g.imageSmoothingQuality='high';g.drawImage(m.img,-m.img.width*k/2,-m.img.height*k/2,m.img.width*k,m.img.height*k)}
   else{g.font=`${m.s}px ${EMF}`;g.textAlign='center';g.textBaseline='middle';g.fillText(m.ch,0,0)}g.restore();
   if(withSel&&i===sel){const hs=m.s*.58;g.save();g.translate(m.x,m.y);g.rotate(m.r);g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=8;g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(-hs,-hs,hs*2,hs*2);g.shadowBlur=0;g.fillStyle='#fff';g.strokeStyle='#b58a3e';g.lineWidth=3;for(const[cx,cy]of[[-hs,-hs],[hs,-hs],[hs,hs],[-hs,hs]]){g.beginPath();g.arc(cx,cy,11,0,7);g.fill();g.stroke()}g.restore()}})}
-function render(){if(!base)return;cv.width=W;cv.height=base.height;cg.drawImage(base,0,0);drawEmos(cg,true)}
+let edGen=0;function render(){if(!base)return;edGen++;cv.width=W;cv.height=base.height;cg.drawImage(base,0,0);drawEmos(cg,true)}
 const toC=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
 const pts=new Map();let drag=null,pinch=null,moved=false;
 $('pv').addEventListener('pointerdown',e=>{const p=toC(e);pts.set(e.pointerId,p);try{$('pv').setPointerCapture(e.pointerId)}catch(_){}
@@ -782,6 +790,17 @@ async function composeFinal(fm){
     if(dbl===2){g.save();g.setLineDash([14,12]);g.strokeStyle='rgba(120,120,120,.6)';g.lineWidth=2;g.beginPath();g.moveTo(W+20,0);g.lineTo(W+20,o.height);g.stroke();g.restore()}return o}
   const SC=await buildScene(fm,raw.height/raw.width),o=document.createElement('canvas');o.width=1080;o.height=1920;drawScene(o.getContext('2d'),SC,raw);return o}
 
+
+/* contoh gambar tiap tampilan, dibuat dari foto pengguna sendiri */
+let thKey='',thRun=0;
+async function thumbs(){const key=[edGen,dbl,bgSel.kota,bgSel.latar].join('|');if(key===thKey)return;thKey=key;const my=++thRun;
+  for(const b of $('fmts').children){const m=b.dataset.v,c=b.querySelector('canvas'),th=b.querySelector('.th');
+    await new Promise(r=>setTimeout(r,60));if(my!==thRun)return;
+    let src;try{if(m==='strip'){const raw=withEmos(base);src=document.createElement('canvas');src.width=1080;src.height=1920;const g=src.getContext('2d');
+        const gr=g.createRadialGradient(540,820,80,540,960,1200);gr.addColorStop(0,'#3a2610');gr.addColorStop(.6,'#1a1109');gr.addColorStop(1,'#070503');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+        const hh=1700,ww=hh*raw.width/raw.height,gap=dbl===2?24:0,tw=ww*dbl+gap;for(let k=0;k<dbl;k++)g.drawImage(raw,540-tw/2+k*(ww+gap),110,ww,hh)}
+      else src=await composeFinal(m)}catch(e){console.warn(e);continue}
+    if(my!==thRun)return;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);th.classList.add('ok')}}
 /* ============ simpan ============ */
 seg('kind',v=>{kind=v;refresh()});
 seg('dbl',v=>{dbl=+v;refresh()});
@@ -802,7 +821,7 @@ async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);
   const o=await composeFinal(kind==='video'&&fmt==='strip'?'strip':fmt);if(my!==ver)return;
   const b=await new Promise(r=>o.toBlob(r,'image/jpeg',.93));if(my!==ver)return;
   $('outImg').src=URL.createObjectURL(b);$('outImg').hidden=false;$('outVid').hidden=true;
-  if(kind==='foto'){const pb=await new Promise(r=>o.toBlob(r,'image/png'));if(my!==ver)return;outBlob=pb;outName='Photobooth Merry Christmas GESBA Victory.png';setBusy(null);setActions(true)}
+  if(kind==='foto'){const pb=await new Promise(r=>o.toBlob(r,'image/png'));if(my!==ver)return;outBlob=pb;thumbs();outName='Photobooth Merry Christmas GESBA Victory.png';setBusy(null);setActions(true)}
   else{try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);toast('Foto bergerak gagal dibuat di HP ini. Pakai Foto biasa ya.')}}}}
 
 /* ---- video strip: foto bergerak di dalam strip ---- */
