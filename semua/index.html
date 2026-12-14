@@ -2,23 +2,22 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Undangan Pra-Natal GESBA Victory</title>
-<meta name="robots" content="noindex,nofollow">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Undangan Ibadah Perayaan Pra-Natal GESBA Victory Wulurmaatus">
-<meta property="og:description" content="Minggu, 20 Desember 2026 pukul 15.00 WITA. Kamu adalah terang dunia (Matius 5:14a).">
-<meta property="og:image" content="https://gesba-victory-wulurmaatus.github.io/a/og-design.jpg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<base href="/semua/">
 <script>
-/* Halaman tim: hanya terbuka lewat link berkunci (#k=...). Setelah dibuka, kunci disimpan di HP itu
-   dan dihapus dari alamat. Kalau alamat disalin lalu dibagikan, penerima diarahkan ke undangan. */
-(function(){var K='2uugkg7h',ok=false;
-  try{var m=location.hash.match(/k=([a-z0-9]+)/);if(m&&m[1]===K){localStorage.setItem('pn-tim',K)}ok=localStorage.getItem('pn-tim')===K}catch(e){ok=!!(location.hash.indexOf('k='+K)>=0)}
-  if(location.hash)try{history.replaceState(null,'',location.pathname)}catch(e){}
-  if(!ok)location.replace('https://gesba-victory-wulurmaatus.github.io/');})();
+/* Alamat di browser diganti ke link undangan: kalau disalin/dibagikan dari browser, yang terkirim undangannya.
+   Halaman ini tetap tampil; kalau dimuat ulang di tab yang sama, undangan mengembalikan ke sini. */
+try{sessionStorage.setItem('pn-hub','1');history.replaceState(null,'','/')}catch(e){}
 </script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pra-Natal GESBA Victory · Poster, Undangan, Video & Photobooth</title>
+<meta name="description" content="Semua bahan Ibadah Perayaan Pra-Natal GESBA Victory Wulurmaatus dalam satu tempat: poster, link undangan, video story, dan photobooth.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pra-Natal GESBA Victory · Semua dalam satu link">
+<meta property="og:description" content="Poster, undangan, video, dan photobooth. Minggu, 20 Desember 2026 · 15.00 WITA.">
+<meta property="og:image" content="https://gesba-victory-wulurmaatus.github.io/semua/og-semua.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://gesba-victory-wulurmaatus.github.io/semua/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0805">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120b05'/%3E%3Cpath d='M16 4l2.6 8.6L27 16l-8.4 3.4L16 28l-2.6-8.6L5 16l8.4-3.4z' fill='%23e9c77f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,7 +102,7 @@ h1{font:600 22px/1.15 "Cormorant Garamond",Georgia,serif;margin:2px 0 6px}
   </div>
 </section>
 </div>
-<p class="help">Link halaman ini <b>khusus tim</b>, jangan dibagikan.<br>Yang dibagikan: pakai tombol <b>Kirim</b> / <b>Salin</b> di tiap kotak.</p>
+<p class="help">Ketuk gambar untuk melihat · <b>Simpan</b> ke HP · <b>Kirim</b> ke WhatsApp</p>
 </main>
 <div class="modal" id="modal" hidden><video id="mv" controls playsinline preload="none" src="video-story.mp4"></video><button type="button" id="closeV">Tutup</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
