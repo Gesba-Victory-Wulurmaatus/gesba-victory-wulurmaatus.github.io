@@ -6,10 +6,7 @@
 <title>Halaman internal · Pra-Natal</title>
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="Halaman internal">
-<meta property="og:description" content="Khusus tim. Perlu PIN.">
-<script>
-(function(){var ok=false;try{ok=localStorage.getItem('pn-tim')==='1537d334be93cf916e6e24bf328c0e195fecad5ab6a95d8a0f0df21fa49492e1'}catch(e){}if(!ok)document.documentElement.className+=' locked'})();
-</script>
+<meta property="og:description" content="Khusus tim.">
 <meta name="theme-color" content="#0b0805">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120b05'/%3E%3Cpath d='M16 4l2.6 8.6L27 16l-8.4 3.4L16 28l-2.6-8.6L5 16l8.4-3.4z' fill='%23e9c77f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,37 +48,9 @@ h1{font:600 22px/1.15 "Cormorant Garamond",Georgia,serif;margin:2px 0 6px}
 .modal[hidden]{display:none}
 .modal video{max-width:100%;max-height:80svh;border-radius:12px;background:#000}
 .modal button{appearance:none;border:2px solid var(--gold);background:transparent;color:var(--gold);font:700 17px "Inter",sans-serif;padding:12px 26px;border-radius:12px}
-html.locked main{visibility:hidden}
-.gate{display:none}
-html.locked .gate{display:flex;position:fixed;inset:0;z-index:30;align-items:center;justify-content:center;padding:24px}
-.gate form{width:min(340px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;text-align:center}
-.gate .lk{width:48px;height:48px;margin:0 auto 10px;color:var(--gold)}
-.gate h1{margin:0 0 6px;font:700 20px/1.25 "Inter",system-ui,sans-serif}
-.gate p{margin:0 0 16px;color:var(--dim);font-size:15px;line-height:1.45}
-.gate input{width:100%;font:700 28px/1 "Inter",system-ui,sans-serif;letter-spacing:.4em;text-align:center;padding:14px 10px 14px calc(10px + .4em);border-radius:14px;border:2px solid var(--line);background:#0e0905;color:var(--ink);outline:none}
-.gate input:focus{border-color:var(--gold)}
-.gate button{margin-top:12px;width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(#ecc982,#b58a3e);color:#1a1006;font:700 18px/1 "Inter",system-ui,sans-serif;cursor:pointer}
-.gate .er{color:#ff9b8f;font-weight:600;min-height:20px;margin:10px 0 0;font-size:14px}
-.gate.shake form{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
-<div class="gate" id="gate"><form id="gf" autocomplete="off">
-  <svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>
-  <h1>Halaman khusus tim</h1>
-  <p>Masukkan PIN untuk membuka.<br>Cukup sekali di HP ini.</p>
-  <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="••••" aria-label="PIN" autofocus>
-  <button type="submit">Buka</button>
-  <p class="er" id="er" role="alert"></p>
-</form></div>
-<script>
-(function(){var H='1537d334be93cf916e6e24bf328c0e195fecad5ab6a95d8a0f0df21fa49492e1',f=document.getElementById('gf');if(!f)return;
-async function h(v){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pranatal:'+v));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
-f.addEventListener('submit',async function(e){e.preventDefault();var i=document.getElementById('pin'),g=document.getElementById('gate');
-  if(await h(i.value.trim())===H){try{localStorage.setItem('pn-tim',H)}catch(_){}document.documentElement.classList.remove('locked');}
-  else{document.getElementById('er').textContent='PIN salah. Coba lagi.';i.value='';g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');i.focus()}});
-})();
-</script>
 <main>
 <header>
   <p class="sc">Pra-Natal</p>
@@ -122,7 +91,7 @@ f.addEventListener('submit',async function(e){e.preventDefault();var i=document.
   </div>
 </section>
 </div>
-<p class="help">Ketuk gambar untuk melihat · <b>Simpan</b> ke HP · <b>Kirim</b> ke WhatsApp</p>
+<p class="help">Link halaman ini <b>khusus tim</b>, jangan dibagikan.<br>Yang dibagikan: pakai tombol <b>Kirim</b> / <b>Salin</b> di tiap kotak.</p>
 </main>
 <div class="modal" id="modal" hidden><video id="mv" controls playsinline preload="none" src="video-story.mp4"></video><button type="button" id="closeV">Tutup</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
