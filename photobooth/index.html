@@ -1030,8 +1030,9 @@ async function preAAC(dur){const k=Math.round(Math.max(6,Math.min(9,dur))*2)*5;c
 /* encode offline frame demi frame (WebCodecs): hasil mulus, tidak tergantung kecepatan HP */
 async function encodeOffline(c,frame,DUR,alive,prog){
   if(!(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer))return null;
-  const FPS=30,W2=c.width,H2=c.height;let vc=null;
-  for(const codec of['avc1.640028','avc1.4d0028','avc1.42e028','avc1.640033']){try{const cfg={codec,width:W2,height:H2,bitrate:16e6,framerate:FPS,avc:{format:'avc'}};if((await VideoEncoder.isConfigSupported(cfg)).supported){vc=cfg;break}}catch(e){}}
+  const FPS=24,W2=c.width,H2=c.height;let vc=null;
+  /* utamakan encoder hardware HP (jauh lebih cepat) */
+  for(const hw of['prefer-hardware',null])for(const codec of['avc1.640028','avc1.4d0028','avc1.42e028','avc1.640033']){if(vc)break;try{const cfg={codec,width:W2,height:H2,bitrate:16e6,framerate:FPS,avc:{format:'avc'}};if(hw)cfg.hardwareAcceleration=hw;if((await VideoEncoder.isConfigSupported(cfg)).supported){vc=cfg;break}}catch(e){}}
   if(!vc)return null;
   let ab=null,acfg=null,pa=null;
   try{pa=await preAAC(DUR)}catch(e){pa=null}
@@ -1042,7 +1043,7 @@ async function encodeOffline(c,frame,DUR,alive,prog){
   let err=null;const ve=new VideoEncoder({output:(ch,m)=>muxer.addVideoChunk(ch,m),error:e=>err=e});ve.configure(vc);
   const n=Math.round(DUR*FPS);
   for(let i=0;i<n;i++){if(!alive()){try{ve.close()}catch(e){}return 'stop'}if(err)throw err;
-    frame(i/FPS);const vf=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:i%60===0});vf.close();
+    frame(i/FPS);const vf=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:i%48===0});vf.close();
     while(ve.encodeQueueSize>3)await wait(4);if(i%6===0){prog(i/n);await wait(0)}}
   await ve.flush();ve.close();if(err)throw err;
   if(pa){const FD=1024e6/48000;for(let i=0;i<pa.fr.length&&i*FD<DUR*1e6;i++)muxer.addAudioChunkRaw(pa.fr[i],'key',Math.round(i*FD),Math.round(FD),i===0?{decoderConfig:{codec:'mp4a.40.2',numberOfChannels:2,sampleRate:48000,description:pa.asc}}:undefined)}
@@ -1060,14 +1061,16 @@ async function makeVideo(my){
   const still0=shots.map((s,i)=>applyFx(s,i));
   const over=drawStrip(true),emo=emoLayer(),a=over.height/over.width;const still=still0.map((s,i)=>cropTo(s,over.rects[0][2],over.rects[0][3],i));
   const SC=await withLoad(buildScene(fmt,a),'Menyiapkan video…',0,8);
-  const sw=Math.round(Math.min(W,Math.max(...SC.P.map(p=>p.w))*1.5)),sc=sw/W,sh=Math.round(over.height*sc);
+  const sw=Math.round(Math.min(W,Math.max(...SC.P.map(p=>p.w))*1.1)),sc=sw/W,sh=Math.round(over.height*sc);
   /* frame bergerak per pose: didekode langsung seukuran kotak foto (tajam & hemat memori), sudah diberi filter */
-  const sW=Math.round(over.rects[0][2]*sc),sH=Math.round(over.rects[0][3]*sc),ck=fx+'|'+sW+'x'+sH+'|'+shots.map((_,i)=>adjKey(i)).join(';');
+  /* ukuran tetap (tidak tergantung tampilan) supaya ganti tampilan tidak perlu dekode ulang */const sW=600,sH=Math.round(600*over.rects[0][3]/over.rects[0][2]),ck=fx+'|'+sW+'x'+sH+'|'+shots.map((_,i)=>adjKey(i)).join(';');
   let F=clipCache.get(ck);if(!F){F=[];for(let i=0;i<N;i++){const arr=[];if(clips[i]&&clips[i].length){const t0=clips[i][0].t;
-      for(const f of clips[i]){try{const bm=await createImageBitmap(f.b);const pr=placeIn(bm.width,bm.height,sW,sH,i);
+      /* didekode paralel per 6 frame supaya cepat */
+      const one=async f=>{try{const bm=await createImageBitmap(f.b);const pr=placeIn(bm.width,bm.height,sW,sH,i);
         const cv2=document.createElement('canvas');cv2.width=sW;cv2.height=sH;const x2=cv2.getContext('2d');x2.imageSmoothingQuality='high';x2.drawImage(bm,pr.sx,pr.sy,pr.sw,pr.sh,0,0,sW,sH);bm.close&&bm.close();
-        const out=fx==='asli'?cv2:fxOf(cv2,i);let img=out;try{img=await createImageBitmap(out)}catch(e){}arr.push({c:img,t:(f.t-t0)/1000})}catch(e){}}}
-      F.push(arr);if(!alive())return;setBusy('Menyiapkan…',Math.round((i+1)/N*100))}
+        const out=fx==='asli'?cv2:fxOf(cv2,i);let img=out;try{img=await createImageBitmap(out)}catch(e){}return{c:img,t:(f.t-t0)/1000}}catch(e){return null}};
+      const L=clips[i];for(let k=0;k<L.length;k+=6){const r=await Promise.all(L.slice(k,k+6).map(one));r.forEach(x=>x&&arr.push(x));if(!alive())return;setBusy('Menyiapkan foto bergerak…',Math.round((i+(k+6)/L.length)/N*100))}}
+      F.push(arr);if(!alive())return;setBusy('Menyiapkan foto bergerak…',Math.round((i+1)/N*100))}
     for(const [k,v] of clipCache){v.forEach(a=>a.forEach(o=>o.c.close&&o.c.close()));clipCache.delete(k)}clipCache.set(ck,F)}
   const live=document.createElement('canvas');live.width=sw;live.height=sh;const lg=live.getContext('2d');const tmp=document.createElement('canvas');
   const VW=1080,VH=1920,c=document.createElement('canvas');c.width=VW;c.height=VH;const g=c.getContext('2d');
@@ -1080,9 +1083,9 @@ async function makeVideo(my){
     drawScene(g,SC,live,tmp)}
   /* pratinjau langsung (tanpa menunggu): animasi digambar real-time, video final dibuat di latar */
   const pv=$('outCv');pv.width=540;pv.height=960;const pg2=pv.getContext('2d');pv.hidden=false;$('outImg').hidden=true;$('outVid').hidden=true;setBusy(null);setActions(false,0);
-  const pStart=performance.now();let lastP=0,recMode=false;const live2=()=>{if(!alive()||kind!=='video')return;const now=performance.now();if(now-lastP>40){lastP=now;if(!recMode)frame(((now-pStart)/1000)%DUR);pg2.drawImage(c,0,0,540,960)}liveRaf=requestAnimationFrame(live2)};live2();
+  const pStart=performance.now();let lastP=0,recMode=false,encMode=false;const live2=()=>{if(!alive()||kind!=='video')return;const now=performance.now();if(now-lastP>60){lastP=now;if(!encMode&&!recMode)frame(((now-pStart)/1000)%DUR);pg2.drawImage(c,0,0,540,960)}liveRaf=requestAnimationFrame(live2)};live2();
   let blob=null;
-  try{blob=await encodeOffline(c,frame,DUR,alive,p=>setActions(false,Math.round(p*100)))}catch(e){console.warn('offline encode gagal',e);blob=null}
+  try{encMode=true;blob=await encodeOffline(c,frame,DUR,alive,p=>setActions(false,Math.round(p*100)))}catch(e){console.warn('offline encode gagal',e);blob=null}
   if(blob==='stop'||!alive())return;
   if(!blob){/* cadangan: rekam real-time */recMode=true;
     const AC=window.AudioContext||window.webkitAudioContext;actx=actx||new AC();const ac=actx,dest=ac.createMediaStreamDestination();try{await ac.resume()}catch(e){}
