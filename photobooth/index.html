@@ -728,7 +728,7 @@ $('pv').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const
   else if(drag&&sel>=0){emos[sel].x=p.x-drag.dx;emos[sel].y=p.y-drag.dy;moved=true;render()}});
 ['pointerup','pointercancel'].forEach(ev=>$('pv').addEventListener(ev,e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;if(moved){moved=false;commit()}}}));
 async function rebuild(){await fontsReady();base=drawStrip();render()}
-async function openEditor(){preloadStk();emos=[];sel=-1;hist=[[]];hi=0;syncSel();fxCache.clear();slotCache.clear();clipCache.clear();await rebuild();paintFx();show('sEdit')}
+async function openEditor(){preloadStk();setTimeout(()=>{['bg/hand.png','bg/thumb.png','bg/'+bgSel.kota+'.jpg','bg/'+bgSel.latar+'.jpg'].forEach(u=>ldc(u))},1500);emos=[];sel=-1;hist=[[]];hi=0;syncSel();fxCache.clear();slotCache.clear();clipCache.clear();await rebuild();paintFx();show('sEdit')}
 $('again').onclick=()=>{if(!confirm('Ulangi dari awal? Foto yang sekarang akan hilang.'))return;shots=[];clips=[];show('sStart')};
 $('backEdit').onclick=()=>{vidJob++;ver++;stopLive();setBusy(null);try{$('outVid').pause()}catch(e){}show('sEdit')};
 $('toSave').onclick=()=>{sel=-1;syncSel();render();show('sSave');paintBgs();refresh()};
@@ -757,11 +757,11 @@ function gradeImg(img,G){const c=document.createElement('canvas');c.width=img.wi
   g.globalCompositeOperation='destination-in';g.drawImage(img,0,0);return c}
 /* AX,AY: titik jepit pada hand.png/thumb.png */
 const AX=316,AY=150;
-async function buildScene(fm,a){
+async function buildScene(fm,a){let bgOk=true;
   const bgL=document.createElement('canvas');bgL.width=1080;bgL.height=1920;const g=bgL.getContext('2d');
   const fgL=document.createElement('canvas');fgL.width=1080;fgL.height=1920;const f=fgL.getContext('2d');const P=[];let S;
   if(fm==='strip'){const gr=g.createRadialGradient(540,820,80,540,960,1200);gr.addColorStop(0,'#3a2610');gr.addColorStop(.6,'#1a1109');gr.addColorStop(1,'#070503');g.fillStyle=gr;g.fillRect(0,0,1080,1920);S={tint:[255,225,180],mix:.08,night:true}}
-  else{const bg=await ldc('bg/'+bgSel[fm]+'.jpg');if(bg)g.drawImage(bg,0,0,1080,1920);else{g.fillStyle='#120b05';g.fillRect(0,0,1080,1920);toast('Gambar latar gagal dimuat. Periksa internet, lalu ketuk latarnya lagi.')}
+  else{const bg=await ldc('bg/'+bgSel[fm]+'.jpg');if(bg)g.drawImage(bg,0,0,1080,1920);else{bgOk=false;g.fillStyle='#120b05';g.fillRect(0,0,1080,1920);toast('Gambar latar gagal dimuat. Periksa internet, lalu ketuk latarnya lagi.')}
     const tint=bg?avgColor(bg):[200,170,130],lum=(tint[0]*.3+tint[1]*.59+tint[2]*.11)/255;S=fm==='kota'?{tint:[255,205,150],mix:.2,night:true}:{tint,mix:.12,night:lum<.35,lum}}
   if(fm==='kota'){const hand0=await ldc('bg/hand.png'),thumb0=await ldc('bg/thumb.png');
     const G=handGrade(bgL);S.tint=G.tint;const hand=hand0&&gradeImg(hand0,G);
@@ -802,7 +802,11 @@ async function buildScene(fm,a){
     f.globalAlpha=.9;f.fillStyle=ink;f.textAlign='center';f.font=`600 31px ${UIF}`;if(f.letterSpacing!==undefined)f.letterSpacing='0.5px';
     const tx='Photobooth Pra-Natal · GESBA Victory Wulurmaatus',tw=f.measureText(tx).width;f.fillText(tx,540,276);
     [540-tw/2-26,540+tw/2+26].forEach(x=>{f.save();f.translate(x,265);f.beginPath();for(let i=0;i<8;i++){const r=i%2?3.5:12,an=i*Math.PI/4-Math.PI/2;f.lineTo(Math.cos(an)*r,Math.sin(an)*r)}f.closePath();f.fill();f.restore()});f.textAlign='center';f.globalAlpha=.75;f.font=`500 26px ${UIF}`;if(f.letterSpacing!==undefined)f.letterSpacing='1px';f.fillText('#KamuAdalahTerangDunia',540,320);f.restore()}
-  return{bgL,fgL,P,S}}
+  return{bgL,fgL,P,S,bgOk}}
+/* latar yang sudah pernah dibuat disimpan, supaya ganti tampilan & contoh gambar cepat */
+const sceneCache=new Map();
+async function getScene(fm,a){const k=[fm,dbl,bgSel[fm]||'',a.toFixed(4)].join('|');if(sceneCache.has(k))return sceneCache.get(k);
+  const SC=await buildScene(fm,a);if(SC.bgOk){sceneCache.set(k,SC);if(sceneCache.size>5)sceneCache.delete(sceneCache.keys().next().value)}return SC}
 function drawScene(g,SC,strip,tmp){g.drawImage(SC.bgL,0,0);const p=paperize(strip,SC.S,tmp);
   SC.P.forEach(q=>{g.save();g.translate(q.x,q.y);g.rotate(q.rot);g.imageSmoothingQuality='high';g.drawImage(p,q.ox,q.oy,q.w,q.h);g.restore()});g.drawImage(SC.fgL,0,0)}
 async function composeFinal(fm){
@@ -810,22 +814,27 @@ async function composeFinal(fm){
   if(fm==='strip'&&kind==='foto'){const o=document.createElement('canvas');o.width=W*dbl+(dbl-1)*40;o.height=raw.height;const g=o.getContext('2d');
     if(dbl===2){g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height)}for(let k=0;k<dbl;k++)g.drawImage(raw,k*(W+40),0);
     if(dbl===2){g.save();g.setLineDash([14,12]);g.strokeStyle='rgba(120,120,120,.6)';g.lineWidth=2;g.beginPath();g.moveTo(W+20,0);g.lineTo(W+20,o.height);g.stroke();g.restore()}return o}
-  const SC=await buildScene(fm,raw.height/raw.width),o=document.createElement('canvas');o.width=1080;o.height=1920;drawScene(o.getContext('2d'),SC,raw);return o}
+  const SC=await getScene(fm,raw.height/raw.width),o=document.createElement('canvas');o.width=1080;o.height=1920;drawScene(o.getContext('2d'),SC,raw);return o}
 
 
 /* contoh gambar tiap tampilan, dibuat dari foto pengguna sendiri */
-let thKey='',thRun=0;
-async function thumbs(){const key=[edGen,dbl,bgSel.kota,bgSel.latar].join('|');if(key===thKey)return;thKey=key;const my=++thRun;
-  {const raw=withEmos(base);for(const b of $('dbl').children){const n=+b.dataset.v,c=b.querySelector('canvas'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+let thKey='',thRun=0,thDone={};
+/* strip & jumlah strip: langsung digambar (ringan) */
+function thumbsQuick(){const raw=withEmos(base);
+  for(const b of $('dbl').children){const n=+b.dataset.v,c=b.querySelector('canvas'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
     const hh=c.height-8,ww=hh*raw.width/raw.height,gap=6,tw=ww*n+gap*(n-1),x0=(c.width-tw)/2;g.imageSmoothingQuality='high';
-    for(let k=0;k<n;k++){const x=x0+k*(ww+gap);g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=6;g.shadowOffsetY=2;g.fillStyle='#000';g.fillRect(x,4,ww,hh);g.restore();g.drawImage(raw,x,4,ww,hh)}}}
-  for(const b of $('fmts').children){const m=b.dataset.v,c=b.querySelector('canvas'),th=b.querySelector('.th');
-    await new Promise(r=>setTimeout(r,60));if(my!==thRun)return;
-    let src;try{if(m==='strip'){const raw=withEmos(base);src=document.createElement('canvas');src.width=1080;src.height=1920;const g=src.getContext('2d');
-        const gr=g.createRadialGradient(540,820,80,540,960,1200);gr.addColorStop(0,'#3a2610');gr.addColorStop(.6,'#1a1109');gr.addColorStop(1,'#070503');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
-        const hh=1700,ww=hh*raw.width/raw.height,gap=dbl===2?24:0,tw=ww*dbl+gap;for(let k=0;k<dbl;k++)g.drawImage(raw,540-tw/2+k*(ww+gap),110,ww,hh)}
-      else src=await composeFinal(m)}catch(e){console.warn(e);continue}
-    if(my!==thRun)return;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);th.classList.add('ok')}}
+    for(let k=0;k<n;k++){const x=x0+k*(ww+gap);g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=6;g.shadowOffsetY=2;g.fillStyle='#000';g.fillRect(x,4,ww,hh);g.restore();g.drawImage(raw,x,4,ww,hh)}}
+  const b=$('fmts').querySelector('[data-v=strip]'),c=b.querySelector('canvas'),g=c.getContext('2d'),W1=c.width,H1=c.height;
+  const gr=g.createRadialGradient(W1/2,H1*.43,4,W1/2,H1/2,H1*.62);gr.addColorStop(0,'#3a2610');gr.addColorStop(.6,'#1a1109');gr.addColorStop(1,'#070503');g.fillStyle=gr;g.fillRect(0,0,W1,H1);
+  const hh=H1*.885,ww=hh*raw.width/raw.height,gap=dbl===2?3:0,tw=ww*dbl+gap;g.imageSmoothingQuality='high';for(let k=0;k<dbl;k++)g.drawImage(raw,W1/2-tw/2+k*(ww+gap),H1*.057,ww,hh);
+  b.querySelector('.th').classList.add('ok')}
+function putThumb(m,src){const b=$('fmts').querySelector(`[data-v=${m}]`),c=b.querySelector('canvas'),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);b.querySelector('.th').classList.add('ok')}
+/* Dipegang & Latar Natal: pakai hasil pratinjau yang sudah ada, sisanya dibuat di belakang */
+async function thumbs(curM,curC,quick){const key=[edGen,dbl,bgSel.kota,bgSel.latar].join('|');if(key!==thKey){thKey=key;thDone={};thRun++;thumbsQuick()}if(quick)return;
+  if(curC&&curM!=='strip'&&!thDone[curM]){putThumb(curM,curC);thDone[curM]=1}
+  const my=++thRun;
+  for(const m of['kota','latar']){if(thDone[m])continue;await new Promise(r=>setTimeout(r,30));if(my!==thRun)return;
+    let src;try{src=await composeFinal(m)}catch(e){console.warn(e);continue}if(my!==thRun)return;putThumb(m,src);thDone[m]=1}}
 /* ============ simpan ============ */
 seg('kind',v=>{kind=v;refresh()});
 seg('dbl',v=>{dbl=+v;refresh()});
@@ -842,11 +851,12 @@ let liveRaf=0;function stopLive(){cancelAnimationFrame(liveRaf);liveRaf=0;$('out
 async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);stopLive();
   if(kind==='video'&&!canRec){toast('HP ini belum bisa membuat foto bergerak. Pakai Foto biasa ya.');$('kind').children[0].click();return}
   if(kind==='video'){try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);stopLive();toast('Foto bergerak gagal dibuat di HP ini. Pakai Foto biasa ya.')}}return}
-  setBusy('Menyiapkan pratinjau…',0);
+  setBusy('Menyiapkan pratinjau…',0);try{thumbs(null,null,1)}catch(e){}
   const o=await composeFinal(kind==='video'&&fmt==='strip'?'strip':fmt);if(my!==ver)return;
+  if(kind==='foto')setTimeout(()=>thumbs(fmt,o),0);
   const b=await new Promise(r=>o.toBlob(r,'image/jpeg',.93));if(my!==ver)return;
   $('outImg').src=URL.createObjectURL(b);$('outImg').hidden=false;$('outVid').hidden=true;
-  if(kind==='foto'){const pb=await new Promise(r=>o.toBlob(r,'image/png'));if(my!==ver)return;outBlob=pb;thumbs();outName='Photobooth Merry Christmas GESBA Victory.png';setBusy(null);setActions(true)}
+  if(kind==='foto'){const pb=await new Promise(r=>o.toBlob(r,'image/png'));if(my!==ver)return;outBlob=pb;outName='Photobooth Merry Christmas GESBA Victory.png';setBusy(null);setActions(true)}
   else{try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);toast('Foto bergerak gagal dibuat di HP ini. Pakai Foto biasa ya.')}}}}
 
 /* ---- video strip: foto bergerak di dalam strip ---- */
@@ -857,24 +867,33 @@ function clipAt(fr,t){const D=fr[fr.length-1].t||.001,P=2*D;let u=t%P;if(u>D)u=P
 async function songBuffer(dur,sr){const r=await fetch('lagu-pb.mp3');const buf=await r.arrayBuffer();const oc=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
   const ab=await new Promise((res,rej)=>oc.decodeAudioData(buf,res,rej));const src=oc.createBufferSource(),gn=oc.createGain();src.buffer=ab;
   gn.gain.setValueAtTime(0,0);gn.gain.linearRampToValueAtTime(.6,.4);gn.gain.setValueAtTime(.6,Math.max(.5,dur-1));gn.gain.linearRampToValueAtTime(0,dur);src.connect(gn);gn.connect(oc.destination);src.start(0);return oc.startRendering()}
+/* lagu sudah di-encode AAC (aac/60..90.aac, per 0,5 detik) → lagu ikut di video di semua HP, termasuk iPhone yang belum punya AudioEncoder */
+async function preAAC(dur){const k=Math.round(Math.max(6,Math.min(9,dur))*2)*5;const r=await fetch('aac/'+k+'.aac');if(!r.ok)throw new Error('aac '+r.status);
+  const b=new Uint8Array(await r.arrayBuffer()),fr=[];let o=0,asc=null;
+  while(o+7<=b.length){if(b[o]!==0xFF||(b[o+1]&0xF0)!==0xF0)break;const hl=(b[o+1]&1)?7:9,len=((b[o+3]&3)<<11)|(b[o+4]<<3)|(b[o+5]>>5);if(len<hl||o+len>b.length)break;
+    if(!asc){const pr=(b[o+2]>>6)+1,fi=(b[o+2]>>2)&15,ch=((b[o+2]&1)<<2)|(b[o+3]>>6);asc=new Uint8Array([(pr<<3)|(fi>>1),((fi&1)<<7)|(ch<<3)])}
+    fr.push(b.slice(o+hl,o+len));o+=len}
+  if(!fr.length)throw new Error('aac kosong');return{fr,asc}}
 /* encode offline frame demi frame (WebCodecs): hasil mulus, tidak tergantung kecepatan HP */
 async function encodeOffline(c,frame,DUR,alive,prog){
   if(!(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer))return null;
   const FPS=30,W2=c.width,H2=c.height;let vc=null;
   for(const codec of['avc1.640028','avc1.4d0028','avc1.42e028','avc1.640033']){try{const cfg={codec,width:W2,height:H2,bitrate:16e6,framerate:FPS,avc:{format:'avc'}};if((await VideoEncoder.isConfigSupported(cfg)).supported){vc=cfg;break}}catch(e){}}
   if(!vc)return null;
-  let ab=null,acfg=null;
-  try{ab=await songBuffer(DUR,48000);if(window.AudioEncoder&&window.AudioData){for(const [codec,kind] of [['mp4a.40.2','aac'],['opus','opus']]){const cfg={codec,sampleRate:48000,numberOfChannels:2,bitrate:192000};
+  let ab=null,acfg=null,pa=null;
+  try{pa=await preAAC(DUR)}catch(e){pa=null}
+  if(!pa)try{ab=await songBuffer(DUR,48000);if(window.AudioEncoder&&window.AudioData){for(const [codec,kind] of [['mp4a.40.2','aac'],['opus','opus']]){const cfg={codec,sampleRate:48000,numberOfChannels:2,bitrate:192000};
     try{if((await AudioEncoder.isConfigSupported(cfg)).supported){acfg={cfg,kind};break}}catch(e){}}}}catch(e){ab=null}
   const target=new Mp4Muxer.ArrayBufferTarget();
-  const muxer=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:W2,height:H2,frameRate:FPS},...(acfg&&ab?{audio:{codec:acfg.kind,numberOfChannels:2,sampleRate:48000}}:{}),fastStart:'in-memory',firstTimestampBehavior:'offset'});
+  const muxer=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:W2,height:H2,frameRate:FPS},...(pa?{audio:{codec:'aac',numberOfChannels:2,sampleRate:48000}}:acfg&&ab?{audio:{codec:acfg.kind,numberOfChannels:2,sampleRate:48000}}:{}),fastStart:'in-memory',firstTimestampBehavior:'offset'});
   let err=null;const ve=new VideoEncoder({output:(ch,m)=>muxer.addVideoChunk(ch,m),error:e=>err=e});ve.configure(vc);
   const n=Math.round(DUR*FPS);
   for(let i=0;i<n;i++){if(!alive()){try{ve.close()}catch(e){}return 'stop'}if(err)throw err;
     frame(i/FPS);const vf=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:i%60===0});vf.close();
     while(ve.encodeQueueSize>3)await wait(4);if(i%6===0){prog(i/n);await wait(0)}}
   await ve.flush();ve.close();if(err)throw err;
-  if(acfg&&ab){const ae=new AudioEncoder({output:(ch,m)=>muxer.addAudioChunk(ch,m),error:e=>err=e});ae.configure(acfg.cfg);
+  if(pa){const FD=1024e6/48000;for(let i=0;i<pa.fr.length&&i*FD<DUR*1e6;i++)muxer.addAudioChunkRaw(pa.fr[i],'key',Math.round(i*FD),Math.round(FD),i===0?{decoderConfig:{codec:'mp4a.40.2',numberOfChannels:2,sampleRate:48000,description:pa.asc}}:undefined)}
+  else if(acfg&&ab){const ae=new AudioEncoder({output:(ch,m)=>muxer.addAudioChunk(ch,m),error:e=>err=e});ae.configure(acfg.cfg);
     const L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L,CH=1024;
     for(let o=0;o<L.length;o+=CH){const k=Math.min(CH,L.length-o),d=new Float32Array(k*2);d.set(L.subarray(o,o+k),0);d.set(R.subarray(o,o+k),k);
       const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(o*1e6/48000),data:d});ae.encode(ad);ad.close()}
@@ -899,7 +918,7 @@ async function makeVideo(my){
     for(const [k,v] of clipCache){v.forEach(a=>a.forEach(o=>o.c.close&&o.c.close()));clipCache.delete(k)}clipCache.set(ck,F)}
   const live=document.createElement('canvas');live.width=sw;live.height=sh;const lg=live.getContext('2d');const tmp=document.createElement('canvas');
   const VW=1080,VH=1920,c=document.createElement('canvas');c.width=VW;c.height=VH;const g=c.getContext('2d');
-  const longest=Math.max(0,...F.map(f=>f.length?f[f.length-1].t:0));const DUR=longest>0?Math.max(6,Math.min(9,longest*4)):6;
+  const longest=Math.max(0,...F.map(f=>f.length?f[f.length-1].t:0));const DUR=longest>0?Math.round(Math.max(6,Math.min(9,longest*4))*2)/2:6;
   function frame(t){lg.fillStyle='#111';lg.fillRect(0,0,sw,sh);lg.imageSmoothingQuality='high';
     over.rects.forEach(([x,y,w,h],i)=>{const fr=F[i];const X=x*sc,Y=y*sc,Wd=w*sc,Hd=h*sc;
       if(fr.length>1)lg.drawImage(clipAt(fr,t),X,Y,Wd,Hd);
