@@ -851,7 +851,7 @@ async function makeVideo(my){
 
 
 /* ---- Bagikan lewat QR (upload ke Cloudinary, QR ke halaman ambil) ---- */
-const CLD={cloud:'',preset:''};
+const CLD={cloud:'wt3ae22b',preset:'photobooth'};
 const upCache=new WeakMap();let qrJob=0;
 function qrMsg(t,err){const m=$('qrMsg');if(m){m.textContent=t;m.classList.toggle('err',!!err);const s=m.previousElementSibling;if(s)s.hidden=!!err}}
 function qrWait(){$('qrBox').innerHTML='<div class="qrwait"><div class="spin"></div><p id="qrMsg"></p></div>'}
