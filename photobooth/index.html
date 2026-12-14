@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Photobooth Pra-Natal GESBA Victory">
 <meta property="og:description" content="Cekrek per pose, pilih template Natal, jadi photostrip atau video strip. #KamuAdalahTerangDunia">
-<meta property="og:image" content="https://gesba-victory-wulurmaatus.github.io/photobooth/og-pb.jpg">
+<meta property="og:image" content="https://gesba-victory-wulurmaatus.github.io/photobooth/og-pb2.jpg">
 <meta property="og:image:width" content="1800"><meta property="og:image:height" content="945">
 <meta property="og:url" content="https://gesba-victory-wulurmaatus.github.io/photobooth/">
 <meta name="twitter:card" content="summary_large_image">
@@ -171,7 +171,6 @@ body.edit #sEdit{min-height:0;gap:10px;padding-bottom:84px}
 .edr .opt{width:auto;font-size:11.5px;padding:5px}
 .edr .emos{grid-template-columns:repeat(3,1fr);max-height:none!important;flex:1 1 0;min-height:0;align-content:start}
 .edr .adj{grid-template-columns:1fr;gap:6px;margin:0 2px 8px;padding-bottom:8px}
-.edr>.seg button{padding:8px 0;font-size:12.5px}
 .adjp{gap:4px}
 .adjp .lbl2{margin:8px 2px 4px;font-size:11.5px;font-weight:600;color:var(--dim);display:flex;justify-content:space-between}
 .adjp .lbl2 span{color:var(--gold)}
@@ -180,6 +179,13 @@ body.edit #sEdit{min-height:0;gap:10px;padding-bottom:84px}
 .apick button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:#2a1d0e}
 .azrow{display:flex;align-items:center;gap:6px;color:var(--dim)}.azrow svg{width:18px;height:18px;flex:none}.azrow input{flex:1;min-width:0;accent-color:#e0bd74}
 .azr{margin-top:12px;appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;min-height:40px;font:600 13px/1.2 var(--ui);cursor:pointer}
+.edl .pv{position:relative;-webkit-touch-callout:none}
+.pctl{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);max-width:calc(100% - 4px);display:flex;align-items:center;gap:4px;background:rgba(14,9,5,.88);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.5);white-space:nowrap;z-index:2}
+.pctl[hidden]{display:none}
+.pctl button{appearance:none;border:0;background:#2a1d0e;color:var(--ink);min-width:32px;height:32px;display:grid;place-items:center;border-radius:999px;font:700 18px/1 var(--ui);cursor:pointer;padding:0 8px}
+.pctl button svg{width:16px;height:16px}
+.pctl button:disabled{opacity:.35}
+.pctl span{font:600 11.5px/1 var(--ui);color:var(--gold);padding:0 2px}
 .edr .sthead{flex-direction:column;gap:2px;margin:2px 2px 8px}
 #sSave{gap:10px;padding-bottom:84px}
 .savetop{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -241,19 +247,12 @@ body.edit #sEdit{min-height:0;gap:10px;padding-bottom:84px}
 </section>
 
 <section id="sEdit" hidden>
-  <div class="edgrid"><div class="edl"><div class="pv" id="pv"><canvas id="cv"></canvas></div>
-  <div class="tools" id="tools" hidden role="toolbar" aria-label="Alat stiker"><button type="button" id="tUndo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg><span>Urungkan</span></button><button type="button" id="tRedo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg><span>Ulangi</span></button><i class="tsep"></i><button type="button" id="tDel" class="warn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Hapus</span></button><button type="button" id="tReset" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button></div></div>
-  <div class="edr"><div class="seg" role="tablist" id="tabs"><button type="button" role="tab" data-t="tpl" aria-selected="true">Bingkai</button><button type="button" role="tab" data-t="fx" aria-selected="false">Filter</button><button type="button" role="tab" data-t="st" aria-selected="false">Stiker</button><button type="button" role="tab" data-t="adj" aria-selected="false">Atur</button></div>
+  <div class="edgrid"><div class="edl"><div class="pv" id="pv"><canvas id="cv"></canvas><div class="pctl" id="pctl" hidden><button type="button" id="pzo" aria-label="Perkecil foto">−</button><span id="pcn">Foto 1</span><button type="button" id="pzi" aria-label="Perbesar foto">+</button><button type="button" id="pzr" aria-label="Kembalikan posisi foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>
+  <div class="tools" id="tools" role="toolbar" aria-label="Alat stiker"><button type="button" id="tUndo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg><span>Urungkan</span></button><button type="button" id="tRedo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg><span>Ulangi</span></button><i class="tsep"></i><button type="button" id="tDel" class="warn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Hapus</span></button><button type="button" id="tReset" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button></div></div>
+  <div class="edr"><div class="seg" role="tablist" id="tabs"><button type="button" role="tab" data-t="tpl" aria-selected="true">Bingkai</button><button type="button" role="tab" data-t="fx" aria-selected="false">Filter</button><button type="button" role="tab" data-t="st" aria-selected="false">Stiker</button></div>
   <div class="panel" id="p_tpl" role="tabpanel"><div class="opts" id="themes"></div></div>
   <div class="panel" id="p_fx" role="tabpanel" hidden><div class="opts" id="fx"></div></div>
-  <div class="panel stp" id="p_st" role="tabpanel" hidden><div class="adj" id="selbar" hidden><label><span>Ukuran</span><input type="range" id="esize" min="60" max="520" value="190" aria-label="Ukuran stiker"></label><label><span>Putar</span><input type="range" id="erot" min="-180" max="180" value="0" aria-label="Putar stiker"></label></div><p class="sthead" id="sthead"><b>Pilih stiker</b><span>Ketuk untuk menempel</span></p><div class="emos" id="emos"></div></div>
-  <div class="panel adjp" id="p_adj" role="tabpanel" hidden>
-    <p class="sthead"><b>Atur foto</b><span>Geser foto di gambar kiri untuk memindah. Cubit 2 jari untuk zoom.</span></p>
-    <p class="lbl2">Pilih foto</p><div class="apick" id="apick"></div>
-    <p class="lbl2">Zoom <span id="azv">100%</span></p>
-    <div class="azrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M20 20l-4.5-4.5"/></svg><input type="range" id="azoom" min="100" max="400" value="100" aria-label="Zoom foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M8.5 11h5M11 8.5v5M20 20l-4.5-4.5"/></svg></div>
-    <button type="button" class="azr" id="azr">Kembalikan foto ini</button>
-  </div></div></div>
+  <div class="panel stp" id="p_st" role="tabpanel" hidden><div class="adj" id="selbar" hidden><label><span>Ukuran</span><input type="range" id="esize" min="60" max="520" value="190" aria-label="Ukuran stiker"></label><label><span>Putar</span><input type="range" id="erot" min="-180" max="180" value="0" aria-label="Putar stiker"></label></div><p class="sthead" id="sthead"><b>Pilih stiker</b><span>Ketuk untuk menempel</span></p><div class="emos" id="emos"></div></div></div></div>
   <div class="bar"><div><button class="btn" id="again" type="button">Foto ulang</button><button class="btn pri" id="toSave" type="button">Selesai</button></div></div>
 </section>
 
@@ -290,7 +289,7 @@ body.edit #sEdit{min-height:0;gap:10px;padding-bottom:84px}
 const $=id=>document.getElementById(id);
 const W=900,PW=720,PH=530,PX=(W-PW)/2;
 let facing='user',N=4,shots=[],clips=[],cur=0,theme='terang',fx='emas',stream=null,busy=false;
-let edTab='tpl',aSel=0,adjDrag=null,adjPinch=null,adjMoved=false,adjRaf=0;
+let edTab='tpl',aSel=-1,gest=null,adjDrag=null,adjPinch=null,adjMoved=false,adjRaf=0;
 let emos=[],sel=-1,fmt='strip',dbl=1,kind='foto';
 const BG={kota:[...Array(10)].map((_,i)=>'k'+(i+1)),latar:[...Array(9)].map((_,i)=>'l'+(i+1))};const bgSel={kota:'k1',latar:'l1'};
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3500)}
@@ -713,7 +712,7 @@ function paintFx(){const src=shots[0];$('fx').innerHTML=FXS.map(([v,n])=>`<butto
 function pick(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cb(b.dataset.v)})}
 pick('themes',async v=>{theme=v;fx=TPL[v].fx||'asli';[...$('fx').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===fx?'true':'false'));const b=$('fx').querySelector(`[data-v="${fx}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'center'});await rebuild()});
 pick('fx',async v=>{fx=v;await rebuild()});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));['tpl','fx','st','adj'].forEach(k=>$('p_'+k).hidden=k!==b.dataset.t);edTab=b.dataset.t;const st=edTab==='st'||edTab==='adj';$('tools').hidden=!st;document.body.classList.toggle('stk',st);if(edTab==='adj'){sel=-1;syncSel();syncAdj()}syncTools();render()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));['tpl','fx','st'].forEach(k=>$('p_'+k).hidden=k!==b.dataset.t);edTab=b.dataset.t;syncTools();render()});
 /* stiker doodle Natal (gambar, bukan emoji) */
 const STK=[...Array(61)].map((_,i)=>'stk/s'+String(i+1).padStart(2,'0')+'.webp'),STKI={};
 const stkImg=src=>STKI[src]||(STKI[src]=ld(src).then(im=>{if(!im)delete STKI[src];return im}));
@@ -722,69 +721,89 @@ $('emos').innerHTML=STK.map((src,i)=>`<button class="emo" type="button" data-s="
 $('emos').addEventListener('click',async e=>{const b=e.target.closest('.emo');if(!b)return;const p=stkImg(b.dataset.s);const t=setTimeout(()=>toast('Memuat stiker…'),300);const im=await p;clearTimeout(t);if(!im){toast('Stiker gagal dimuat. Periksa internet, lalu ketuk lagi.');return}const n=emos.length,L=layout();
   emos.push({img:im,x:PX+PW*(.18+.32*(n%3)),y:L.y(Math.floor(n/3)%N)+L.ph*.28,s:190,r:(n%2?.12:-.1)});sel=emos.length-1;commit();syncSel();render()});
 /* riwayat stiker: urungkan / ulangi */
-let hist=[],hi=0;const snap=()=>({e:emos.map(m=>({...m})),a:adj.map(x=>x&&{...x})});
+let hist=[],hi=0;const snap=()=>({e:emos.map(m=>({...m})),a:adj.map(x=>x&&{...x}),s:shots.slice(),c:clips.slice()});
 function commit(){hist=hist.slice(0,hi+1);hist.push(snap());if(hist.length>60)hist.shift();hi=hist.length-1;syncTools()}
-function goHist(d){const n=hi+d;if(n<0||n>=hist.length)return;hi=n;const h=hist[hi],oa=shots.map((_,i)=>adjKey(i)).join();emos=h.e.map(m=>({...m}));adj=h.a.map(x=>x&&{...x});if(sel>=emos.length)sel=-1;syncSel();
-  if(shots.map((_,i)=>adjKey(i)).join()!==oa){base=drawStrip();syncAdj()}render()}
-function syncTools(){$('tUndo').disabled=hi<=0;$('tRedo').disabled=hi>=hist.length-1;$('tDel').disabled=edTab==='adj'||sel<0;$('tReset').disabled=edTab==='adj'?!adj.some(x=>x&&(x.z!==1||x.px!==.5||x.py!==.3)):!emos.length}
+function goHist(d){const n=hi+d;if(n<0||n>=hist.length)return;hi=n;const h=hist[hi],oa=shots.map((_,i)=>adjKey(i)).join();emos=h.e.map(m=>({...m}));adj=h.a.map(x=>x&&{...x});if(sel>=emos.length)sel=-1;
+  let ord=false;if(h.s&&h.s.some((x,i)=>x!==shots[i])){shots=h.s.slice();clips=h.c.slice();ord=true;fxCache.clear();slotCache.clear();clipCache.clear()}syncSel();
+  if(ord||shots.map((_,i)=>adjKey(i)).join()!==oa){base=drawStrip()}syncPctl();render()}
+function syncTools(){$('tUndo').disabled=hi<=0;$('tRedo').disabled=hi>=hist.length-1;$('tDel').disabled=sel<0;$('tReset').disabled=!emos.length&&!adj.some(x=>x&&(x.z!==1||x.px!==.5||x.py!==.3))}
 const deg=r=>Math.round(((r*180/Math.PI+540)%360)-180);
 function syncSel(){$('selbar').hidden=sel<0;$('sthead').hidden=sel>=0;if(sel>=0){$('esize').value=emos[sel].s;$('erot').value=deg(emos[sel].r)}syncTools()}
 $('esize').oninput=e=>{if(sel>=0){emos[sel].s=+e.target.value;render()}};$('esize').onchange=()=>{if(sel>=0)commit()};
 $('erot').oninput=e=>{if(sel>=0){emos[sel].r=+e.target.value*Math.PI/180;render()}};$('erot').onchange=()=>{if(sel>=0)commit()};
 $('tUndo').onclick=()=>goHist(-1);$('tRedo').onclick=()=>goHist(1);
 $('tDel').onclick=()=>{if(sel<0)return;emos.splice(sel,1);sel=-1;commit();syncSel();render()};
-$('tReset').onclick=()=>{if(edTab==='adj'){adj=[];commit();base=drawStrip();syncAdj();render();toast('Posisi semua foto dikembalikan. Ketuk Urungkan untuk membatalkan.');return}
-  if(!emos.length)return;emos=[];sel=-1;commit();syncSel();render();toast('Semua stiker dihapus. Ketuk Urungkan untuk mengembalikan.')};
+$('tReset').onclick=()=>{emos=[];adj=[];sel=-1;aSel=-1;commit();base=drawStrip();syncSel();syncPctl();render();toast('Stiker & posisi foto dikembalikan ke awal. Ketuk Urungkan untuk membatalkan.')};
 /* ===== atur foto: geser & zoom tiap foto ===== */
 function slotAt(p){const R=base&&base.rects;if(!R)return -1;for(let i=0;i<R.length;i++){const[x,y,w,h]=R[i];if(p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h)return i}return -1}
 function setAdj(i,v){const a={...adjOf(i),...v};a.z=Math.max(1,Math.min(4,a.z));a.px=Math.max(0,Math.min(1,a.px));a.py=Math.max(0,Math.min(1,a.py));adj[i]=a}
 /* saat jari masih bergerak: cukup gambar ulang kotak fotonya saja (ringan & mulus); saat dilepas: gambar ulang strip lengkap */
 let adjFast=null;
-function redrawAdj(full){if(full){if(adjRaf){cancelAnimationFrame(adjRaf);adjRaf=0}adjFast=null;base=drawStrip();render();syncAdjVals();return}
+function redrawAdj(full){if(full){if(adjRaf){cancelAnimationFrame(adjRaf);adjRaf=0}adjFast=null;base=drawStrip();render();syncPctl();return}
   if(adjRaf)return;adjRaf=requestAnimationFrame(()=>{adjRaf=0;const i=adjDrag?adjDrag.i:adjPinch?adjPinch.i:aSel,R=base&&base.rects&&base.rects[i];
-    if(!R||!shots[i]){base=drawStrip();render();syncAdjVals();return}
+    if(!R||!shots[i]){base=drawStrip();render();syncPctl();return}
     if(!adjFast||adjFast.i!==i)adjFast={i,base};const ph=cropTo(applyFx(shots[i],i),R[2],R[3],i);
     cv.width=W;cv.height=adjFast.base.height;cg.drawImage(adjFast.base,0,0);cg.drawImage(ph,R[0],R[1]);drawEmos(cg,false);
-    cg.save();cg.lineWidth=8;cg.strokeStyle='#fff';cg.shadowColor='rgba(0,0,0,.6)';cg.shadowBlur=10;cg.setLineDash([26,14]);cg.strokeRect(R[0]+4,R[1]+4,R[2]-8,R[3]-8);cg.restore();syncAdjVals()})}
+    cg.save();cg.lineWidth=8;cg.strokeStyle='#fff';cg.shadowColor='rgba(0,0,0,.6)';cg.shadowBlur=10;cg.setLineDash([26,14]);cg.strokeRect(R[0]+4,R[1]+4,R[2]-8,R[3]-8);cg.restore();syncPctl()})}
 /* geser dx,dy (piksel kanvas) → ubah px/py */
 function panBy(i,dx,dy){const R=base.rects[i];if(!R||!shots[i])return;const w=R[2],h=R[3],im=shots[i],a=adjOf(i),s=Math.max(w/im.width,h/im.height)*a.z,rx=w-im.width*s,ry=h-im.height*s;
   setAdj(i,{px:rx<-.5?((rx*a.px)+dx)/rx:a.px,py:ry<-.5?((ry*a.py)+dy)/ry:a.py})}
-function adjDown(p){if(pts.size===1){const i=slotAt(p);if(i>=0&&i!==aSel){aSel=i;syncAdj();render()}adjDrag=i>=0?{i,x:p.x,y:p.y}:null;adjMoved=false}
-  else if(pts.size===2&&adjDrag){const[a,b]=[...pts.values()];adjPinch={i:adjDrag.i,d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:adjOf(adjDrag.i).z,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}}
-function adjMove(){if(adjPinch&&pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+/* tahan lama di foto (±0,45 dtk) lalu seret ke kotak lain = tukar posisi foto */
+let swap=null,lpT=0;
+function tapTol(){const r=cv.getBoundingClientRect();return 10*cv.width/(r.width||1)}
+function swapStart(i,p){swap={from:i,to:i,p};adjDrag=null;adjPinch=null;adjMoved=false;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}renderSwap();toast('Geser ke kotak foto lain untuk tukar posisi.')}
+function renderSwap(){if(!swap||!base)return;const R=base.rects;cv.width=W;cv.height=base.height;cg.drawImage(base,0,0);drawEmos(cg,false);
+  const[fx0,fy0,fw,fh]=R[swap.from];cg.save();cg.fillStyle='rgba(0,0,0,.55)';cg.fillRect(fx0,fy0,fw,fh);cg.restore();
+  if(swap.to>=0&&swap.to!==swap.from){const[x,y,w,h]=R[swap.to];cg.save();cg.lineWidth=14;cg.strokeStyle='#e6c27a';cg.shadowColor='rgba(0,0,0,.6)';cg.shadowBlur=14;cg.strokeRect(x+7,y+7,w-14,h-14);cg.restore()}
+  const im=slotImg(swap.from,fh),gw=fw*.72,gh=fh*.72;cg.save();cg.translate(swap.p.x,swap.p.y);cg.rotate(-.05);cg.shadowColor='rgba(0,0,0,.6)';cg.shadowBlur=30;cg.shadowOffsetY=12;cg.fillStyle='#fff';cg.fillRect(-gw/2-8,-gh/2-8,gw+16,gh+16);cg.shadowBlur=0;cg.drawImage(im,-gw/2,-gh/2,gw,gh);cg.restore()}
+function swapEnd(){const s=swap;swap=null;if(!s)return;const i=s.from,j=s.to;
+  if(j>=0&&j!==i&&shots[i]&&shots[j]){[shots[i],shots[j]]=[shots[j],shots[i]];[clips[i],clips[j]]=[clips[j],clips[i]];const ai=adj[i],aj=adj[j];adj[i]=aj||null;adj[j]=ai||null;
+    fxCache.clear();slotCache.clear();clipCache.clear();aSel=j;base=drawStrip();commit();syncPctl();render();toast('Foto '+(i+1)+' dan '+(j+1)+' sudah ditukar.')}
+  else{render()}}
+function adjDown(p){if(pts.size===1){const i=slotAt(p);aSel=i;syncPctl();render();adjDrag=i>=0?{i,x:p.x,y:p.y,x0:p.x,y0:p.y,live:false}:null;adjMoved=false;
+    clearTimeout(lpT);if(i>=0&&N>1)lpT=setTimeout(()=>{if(adjDrag&&!adjDrag.live&&pts.size===1)swapStart(adjDrag.i,[...pts.values()][0])},450);return}
+  clearTimeout(lpT);
+  if(pts.size===2&&adjDrag){const[a,b]=[...pts.values()];adjPinch={i:adjDrag.i,d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:adjOf(adjDrag.i).z,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}}
+function adjMove(){if(swap){const p=[...pts.values()][0];if(!p)return;swap.p=p;swap.to=slotAt(p);renderSwap();return}
+  if(adjPinch&&pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
     setAdj(adjPinch.i,{z:adjPinch.z*d/adjPinch.d});panBy(adjPinch.i,cx-adjPinch.cx,cy-adjPinch.cy);adjPinch.cx=cx;adjPinch.cy=cy;adjMoved=true;redrawAdj()}
-  else if(adjDrag&&pts.size===1){const p=[...pts.values()][0];panBy(adjDrag.i,p.x-adjDrag.x,p.y-adjDrag.y);adjDrag.x=p.x;adjDrag.y=p.y;adjMoved=true;redrawAdj()}}
-function adjUp(){if(pts.size<2)adjPinch=null;if(pts.size===1&&adjDrag){const p=[...pts.values()][0];adjDrag.x=p.x;adjDrag.y=p.y}
+  else if(adjDrag&&pts.size===1){const p=[...pts.values()][0];
+    if(!adjDrag.live){if(Math.hypot(p.x-adjDrag.x0,p.y-adjDrag.y0)<tapTol())return;adjDrag.live=true;clearTimeout(lpT)}
+    panBy(adjDrag.i,p.x-adjDrag.x,p.y-adjDrag.y);adjDrag.x=p.x;adjDrag.y=p.y;adjMoved=true;redrawAdj()}}
+function adjUp(){if(swap){if(!pts.size)swapEnd();return}if(!pts.size)clearTimeout(lpT);if(pts.size<2)adjPinch=null;if(pts.size===1&&adjDrag){const p=[...pts.values()][0];adjDrag.x=p.x;adjDrag.y=p.y}
   if(!pts.size){adjDrag=null;if(adjMoved){adjMoved=false;redrawAdj(1);commit()}}}
-function syncAdjVals(){const a=adjOf(aSel);$('azoom').value=Math.round(a.z*100);$('azv').textContent=Math.round(a.z*100)+'%';syncTools()}
-function syncAdj(){if(aSel>=N)aSel=0;$('apick').innerHTML=shots.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===aSel}">${i+1}</button>`).join('');syncAdjVals()}
-$('apick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;aSel=+b.dataset.i;syncAdj();render()});
-$('azoom').oninput=e=>{setAdj(aSel,{z:+e.target.value/100});redrawAdj()};$('azoom').onchange=()=>{redrawAdj(1);commit()};
-$('azr').onclick=()=>{adj[aSel]=null;commit();base=drawStrip();syncAdj();render()};
+/* tombol kecil di atas preview saat foto dipilih: zoom -/+ & kembalikan */
+function syncPctl(){const on=aSel>=0&&aSel<N&&!!shots[aSel];$('pctl').hidden=!on;if(on){$('pcn').textContent='Foto '+(aSel+1);$('pzo').disabled=adjOf(aSel).z<=1.001;$('pzr').disabled=!adj[aSel]}syncTools()}
+function zoomStep(k){if(aSel<0)return;setAdj(aSel,{z:adjOf(aSel).z*k});redrawAdj(1);commit()}
+$('pzi').onclick=()=>zoomStep(1.2);$('pzo').onclick=()=>zoomStep(1/1.2);
+$('pzr').onclick=()=>{if(aSel<0)return;adj[aSel]=null;commit();base=drawStrip();syncPctl();render()};
 const cv=$('cv'),cg=cv.getContext('2d');let base=null;
 function drawEmos(g,withSel){emos.forEach((m,i)=>{g.save();g.translate(m.x,m.y);g.rotate(m.r);
   if(m.img){const k=m.s/Math.max(m.img.width,m.img.height);g.imageSmoothingQuality='high';g.drawImage(m.img,-m.img.width*k/2,-m.img.height*k/2,m.img.width*k,m.img.height*k)}
   else{g.font=`${m.s}px ${EMF}`;g.textAlign='center';g.textBaseline='middle';g.fillText(m.ch,0,0)}g.restore();
   if(withSel&&i===sel){const hs=m.s*.58;g.save();g.translate(m.x,m.y);g.rotate(m.r);g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=8;g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(-hs,-hs,hs*2,hs*2);g.shadowBlur=0;g.fillStyle='#fff';g.strokeStyle='#b58a3e';g.lineWidth=3;for(const[cx,cy]of[[-hs,-hs],[hs,-hs],[hs,hs],[-hs,hs]]){g.beginPath();g.arc(cx,cy,11,0,7);g.fill();g.stroke()}g.restore()}})}
-let edGen=0;function render(){if(!base)return;edGen++;cv.width=W;cv.height=base.height;cg.drawImage(base,0,0);drawEmos(cg,edTab!=='adj');
-  if(edTab==='adj'&&base.rects&&base.rects[aSel]){const[x,y,w,h]=base.rects[aSel];cg.save();cg.lineWidth=8;cg.strokeStyle='#fff';cg.shadowColor='rgba(0,0,0,.6)';cg.shadowBlur=10;cg.setLineDash([26,14]);cg.strokeRect(x+4,y+4,w-8,h-8);cg.restore()}}
+let edGen=0;function render(){if(!base)return;edGen++;cv.width=W;cv.height=base.height;cg.drawImage(base,0,0);drawEmos(cg,true);
+  if(aSel>=0&&base.rects&&base.rects[aSel]){const[x,y,w,h]=base.rects[aSel];cg.save();cg.lineWidth=8;cg.strokeStyle='#fff';cg.shadowColor='rgba(0,0,0,.6)';cg.shadowBlur=10;cg.setLineDash([26,14]);cg.strokeRect(x+4,y+4,w-8,h-8);cg.restore()}}
 const toC=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
 const pts=new Map();let drag=null,pinch=null,moved=false;
-$('pv').addEventListener('pointerdown',e=>{const p=toC(e);pts.set(e.pointerId,p);try{$('pv').setPointerCapture(e.pointerId)}catch(_){}
-  if(edTab==='adj'){adjDown(p);return}
+$('pv').addEventListener('contextmenu',e=>e.preventDefault());
+$('pv').addEventListener('pointerdown',e=>{if(e.target.closest('#pctl'))return;const p=toC(e);pts.set(e.pointerId,p);try{$('pv').setPointerCapture(e.pointerId)}catch(_){}
   if(pts.size===1){let hit=-1;for(let i=emos.length-1;i>=0;i--){const m=emos[i];if(Math.hypot(p.x-m.x,p.y-m.y)<m.s*.62){hit=i;break}}
-    sel=hit;moved=false;syncSel();render();if(hit>=0)drag={dx:p.x-emos[hit].x,dy:p.y-emos[hit].y}}
+    /* stiker diprioritaskan; kalau tidak kena stiker, yang diatur foto di bawah jari */
+    if(hit>=0){gest='stk';sel=hit;aSel=-1;moved=false;syncSel();syncPctl();render();drag={dx:p.x-emos[hit].x,dy:p.y-emos[hit].y}}
+    else{gest='foto';sel=-1;syncSel();adjDown(p)}}
+  else if(gest==='foto'){adjDown(p)}
   else if(pts.size===2&&sel>=0){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),an:Math.atan2(b.y-a.y,b.x-a.x),s:emos[sel].s,r:emos[sel].r};drag=null}});
 $('pv').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=toC(e);pts.set(e.pointerId,p);
-  if(edTab==='adj'){adjMove();return}
+  if(gest==='foto'){adjMove();return}
   if(pinch&&pts.size===2&&sel>=0){const[a,b]=[...pts.values()],m=emos[sel];m.s=Math.max(60,Math.min(520,pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));m.r=pinch.r+Math.atan2(b.y-a.y,b.x-a.x)-pinch.an;$('esize').value=m.s;$('erot').value=deg(m.r);moved=true;render()}
   else if(drag&&sel>=0){emos[sel].x=p.x-drag.dx;emos[sel].y=p.y-drag.dy;moved=true;render()}});
-['pointerup','pointercancel'].forEach(ev=>$('pv').addEventListener(ev,e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(edTab==='adj'){adjUp();return}if(!pts.size){drag=null;if(moved){moved=false;commit()}}}));
+['pointerup','pointercancel'].forEach(ev=>$('pv').addEventListener(ev,e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(ev==='pointercancel'&&swap){swap.to=-1}if(pts.size<2)pinch=null;if(gest==='foto'){adjUp();if(!pts.size)gest=null;return}if(!pts.size){gest=null;drag=null;if(moved){moved=false;commit()}}}));
 async function rebuild(){await fontsReady();base=drawStrip();render()}
-async function openEditor(){preloadStk();setTimeout(()=>{['bg/hand.png','bg/thumb.png','bg/'+bgSel.kota+'.jpg','bg/'+bgSel.latar+'.jpg'].forEach(u=>ldc(u))},1500);emos=[];sel=-1;adj=[];aSel=0;hist=[snap()];hi=0;syncSel();fxCache.clear();slotCache.clear();clipCache.clear();await rebuild();paintFx();show('sEdit')}
+async function openEditor(){preloadStk();setTimeout(()=>{['bg/hand.png','bg/thumb.png','bg/'+bgSel.kota+'.jpg','bg/'+bgSel.latar+'.jpg'].forEach(u=>ldc(u))},1500);emos=[];sel=-1;adj=[];aSel=-1;hist=[snap()];hi=0;syncSel();fxCache.clear();slotCache.clear();clipCache.clear();await rebuild();paintFx();show('sEdit');setTimeout(()=>{try{if(sessionStorage.getItem('pb-tip'))return;sessionStorage.setItem('pb-tip','1')}catch(e){}toast('Tips: geser atau cubit 2 jari di foto untuk mengatur posisi & zoom.')},700)}
 $('again').onclick=()=>{if(!confirm('Ulangi dari awal? Foto yang sekarang akan hilang.'))return;shots=[];clips=[];show('sStart')};
 $('backEdit').onclick=()=>{vidJob++;ver++;stopLive();setBusy(null);try{$('outVid').pause()}catch(e){}show('sEdit')};
-$('toSave').onclick=()=>{sel=-1;syncSel();render();show('sSave');paintBgs();refresh()};
+$('toSave').onclick=()=>{sel=-1;aSel=-1;syncSel();syncPctl();render();show('sSave');paintBgs();refresh()};
 
 /* ============ adegan (komposisi 9:16) ============ */
 let grainC=null;function grainTile(){if(!grainC){grainC=document.createElement('canvas');grainC.width=grainC.height=256;const gg=grainC.getContext('2d'),d=gg.createImageData(256,256);
@@ -1072,7 +1091,7 @@ async function drawHero(){if(heroBusy)return;heroBusy=true;try{await fontsReady(
 drawHero();
 setInterval(()=>{if($('sStart').hidden||document.hidden)return;const h=$('heroCv');h.style.opacity=0;setTimeout(async()=>{heroI++;await drawHero();h.style.opacity=1},280)},2800);
 show('sStart');
-window.__pb={get adj(){return adj},get aSel(){return aSel},get rects(){return base&&base.rects},async setMedia(imgs,clipSets){N=imgs.length;shots=imgs.map(im=>crop(im,im.naturalWidth||im.width,im.naturalHeight||im.height,false,im.naturalWidth||im.width,im.naturalHeight||im.height));clips=clipSets||Array(N).fill(null);await openEditor()},setTheme(t){theme=t},setFmt(f,d){fmt=f;dbl=d},setN(n){N=n},async stripPNG(th){theme=th;fx=TPL[th].fx||'asli';fxCache.clear();slotCache.clear();clipCache.clear();await fontsReady();return withEmos(drawStrip()).toDataURL('image/jpeg',.85)},get emos(){return emos},composeFinal,get outBlob(){return outBlob},set fmtV(v){fmt=v},refresh};
+window.__pb={get shots(){return shots},get adj(){return adj},get aSel(){return aSel},get rects(){return base&&base.rects},async setMedia(imgs,clipSets){N=imgs.length;shots=imgs.map(im=>crop(im,im.naturalWidth||im.width,im.naturalHeight||im.height,false,im.naturalWidth||im.width,im.naturalHeight||im.height));clips=clipSets||Array(N).fill(null);await openEditor()},setTheme(t){theme=t},setFmt(f,d){fmt=f;dbl=d},setN(n){N=n},async stripPNG(th){theme=th;fx=TPL[th].fx||'asli';fxCache.clear();slotCache.clear();clipCache.clear();await fontsReady();return withEmos(drawStrip()).toDataURL('image/jpeg',.85)},get emos(){return emos},composeFinal,get outBlob(){return outBlob},set fmtV(v){fmt=v},refresh};
 }
 </script>
 </body>
