@@ -198,8 +198,10 @@ let facing='user',N=4,shots=[],clips=[],cur=0,theme='terang',fx='emas',stream=nu
 let emos=[],sel=-1,fmt='strip',dbl=1,kind='foto';
 const BG={kota:[...Array(10)].map((_,i)=>'k'+(i+1)),latar:[...Array(9)].map((_,i)=>'l'+(i+1))};const bgSel={kota:'k1',latar:'l1'};
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3500)}
-const ld=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
-const cache={};const ldc=f=>cache[f]||(cache[f]=ld(f));
+const ld1=s=>new Promise(r=>{const i=new Image();i.decoding='async';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+/* muat gambar dengan coba ulang (sinyal HP kadang putus sebentar) */
+const ld=async s=>{for(let k=0;k<3;k++){const im=await ld1(k?s+(s.includes('?')?'&':'?')+'r='+k:s);if(im)return im;await new Promise(r=>setTimeout(r,700*(k+1)))}return null};
+const cache={};const ldc=f=>cache[f]||(cache[f]=ld(f).then(im=>{if(!im)delete cache[f];return im}));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 function seg(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cb(b.dataset.v)})}
@@ -614,9 +616,10 @@ pick('fx',async v=>{fx=v;await rebuild()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));['tpl','fx','st'].forEach(k=>$('p_'+k).hidden=k!==b.dataset.t)});
 /* stiker doodle Natal (gambar, bukan emoji) */
 const STK=[...Array(61)].map((_,i)=>'stk/s'+String(i+1).padStart(2,'0')+'.webp'),STKI={};
-const stkImg=src=>STKI[src]||(STKI[src]=ld(src));
-$('emos').innerHTML=STK.map((src,i)=>`<button class="emo" type="button" data-s="${src}" aria-label="Tempel stiker ${i+1}"><img src="${src}" alt="" loading="lazy"></button>`).join('');
-$('emos').addEventListener('click',async e=>{const b=e.target.closest('.emo');if(!b)return;const im=await stkImg(b.dataset.s);if(!im)return;const n=emos.length,L=layout();
+const stkImg=src=>STKI[src]||(STKI[src]=ld(src).then(im=>{if(!im)delete STKI[src];return im}));
+let stkPre=false;function preloadStk(){if(stkPre)return;stkPre=true;(async()=>{for(const s of STK){await stkImg(s)}})()}
+$('emos').innerHTML=STK.map((src,i)=>`<button class="emo" type="button" data-s="${src}" aria-label="Tempel stiker ${i+1}"><img src="${src}" alt="" decoding="async"></button>`).join('');
+$('emos').addEventListener('click',async e=>{const b=e.target.closest('.emo');if(!b)return;const p=stkImg(b.dataset.s);const t=setTimeout(()=>toast('Memuat stiker…'),300);const im=await p;clearTimeout(t);if(!im){toast('Stiker gagal dimuat. Periksa internet, lalu ketuk lagi.');return}const n=emos.length,L=layout();
   emos.push({img:im,x:PX+PW*(.18+.32*(n%3)),y:L.y(Math.floor(n/3)%N)+L.ph*.28,s:190,r:(n%2?.12:-.1)});sel=emos.length-1;syncSel();render()});
 function syncSel(){$('selbar').hidden=sel<0;if(sel>=0)$('esize').value=emos[sel].s}
 $('esize').oninput=e=>{if(sel>=0){emos[sel].s=+e.target.value;render()}};
@@ -638,7 +641,7 @@ $('pv').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const
   else if(drag&&sel>=0){emos[sel].x=p.x-drag.dx;emos[sel].y=p.y-drag.dy;render()}});
 ['pointerup','pointercancel'].forEach(ev=>$('pv').addEventListener(ev,e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null}));
 async function rebuild(){await fontsReady();base=drawStrip();render()}
-async function openEditor(){emos=[];sel=-1;syncSel();fxCache.clear();slotCache.clear();clipCache.clear();await rebuild();paintFx();show('sEdit')}
+async function openEditor(){preloadStk();emos=[];sel=-1;syncSel();fxCache.clear();slotCache.clear();clipCache.clear();await rebuild();paintFx();show('sEdit')}
 $('again').onclick=()=>{if(!confirm('Ulangi dari awal? Foto yang sekarang akan hilang.'))return;shots=[];clips=[];show('sStart')};
 $('backEdit').onclick=()=>{vidJob++;ver++;stopLive();setBusy(null);try{$('outVid').pause()}catch(e){}show('sEdit')};
 $('toSave').onclick=()=>{sel=-1;syncSel();render();show('sSave');paintBgs();refresh()};
@@ -671,7 +674,7 @@ async function buildScene(fm,a){
   const bgL=document.createElement('canvas');bgL.width=1080;bgL.height=1920;const g=bgL.getContext('2d');
   const fgL=document.createElement('canvas');fgL.width=1080;fgL.height=1920;const f=fgL.getContext('2d');const P=[];let S;
   if(fm==='strip'){const gr=g.createRadialGradient(540,820,80,540,960,1200);gr.addColorStop(0,'#3a2610');gr.addColorStop(.6,'#1a1109');gr.addColorStop(1,'#070503');g.fillStyle=gr;g.fillRect(0,0,1080,1920);S={tint:[255,225,180],mix:.08,night:true}}
-  else{const bg=await ldc('bg/'+bgSel[fm]+'.jpg');if(bg)g.drawImage(bg,0,0,1080,1920);else{g.fillStyle='#120b05';g.fillRect(0,0,1080,1920)}
+  else{const bg=await ldc('bg/'+bgSel[fm]+'.jpg');if(bg)g.drawImage(bg,0,0,1080,1920);else{g.fillStyle='#120b05';g.fillRect(0,0,1080,1920);toast('Gambar latar gagal dimuat. Periksa internet, lalu ketuk latarnya lagi.')}
     const tint=bg?avgColor(bg):[200,170,130],lum=(tint[0]*.3+tint[1]*.59+tint[2]*.11)/255;S=fm==='kota'?{tint:[255,205,150],mix:.2,night:true}:{tint,mix:.12,night:lum<.35,lum}}
   if(fm==='kota'){const hand0=await ldc('bg/hand.png'),thumb0=await ldc('bg/thumb.png');
     const G=handGrade(bgL);S.tint=G.tint;const hand=hand0&&gradeImg(hand0,G);
@@ -727,7 +730,8 @@ seg('kind',v=>{kind=v;refresh()});
 seg('dbl',v=>{dbl=+v;refresh()});
 $('fmts').addEventListener('click',e=>{const b=e.target.closest('.fmt');if(!b)return;[...$('fmts').children].forEach(x=>x.setAttribute('aria-checked',x===b?'true':'false'));fmt=b.dataset.v;paintBgs();refresh()});
 function paintBgs(){if(fmt==='strip'){$('bgBox').hidden=true;return}$('bgBox').hidden=false;
-  $('bgs').innerHTML=BG[fmt].map(k=>`<button type="button" class="bgb" data-k="${k}" aria-pressed="${bgSel[fmt]===k}" aria-label="Latar ${k}"><img src="bg/t/${k}.jpg" alt="" loading="lazy"></button>`).join('')}
+  $('bgs').innerHTML=BG[fmt].map(k=>`<button type="button" class="bgb" data-k="${k}" aria-pressed="${bgSel[fmt]===k}" aria-label="Latar ${k}"><img src="bg/t/${k}.jpg" alt="" decoding="async"></button>`).join('');preloadBg()}
+function preloadBg(){if(fmt==='strip')return;const list=[bgSel[fmt],...BG[fmt].filter(k=>k!==bgSel[fmt])];(async()=>{for(const k of list){await ldc('bg/'+k+'.jpg')}})()}
 $('bgs').addEventListener('click',e=>{const b=e.target.closest('.bgb');if(!b)return;bgSel[fmt]=b.dataset.k;[...$('bgs').children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));refresh()});
 let outBlob=null,outName='',ver=0,vidJob=0;
 const canRec=!!(window.VideoEncoder||(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream));
