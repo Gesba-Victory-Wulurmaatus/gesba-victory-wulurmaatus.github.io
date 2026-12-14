@@ -165,6 +165,9 @@ body.edit .emos{max-height:clamp(104px,22svh,196px)}
 #sSave .vnote{margin:0;font-size:12px;text-align:center}
 .side{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
 .side .lbl{margin:4px 0 0;font-size:11px}
+.dblc button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 4px 6px!important;min-height:0!important}
+.dblc canvas{width:100%;max-width:75px;height:auto;aspect-ratio:150/104;display:block}
+.dblc span{font-size:11.5px;font-weight:600;line-height:1}
 .side .lbl em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--gold);font-weight:500}
 .side .fmts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .side .fmt{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:3px 3px 5px;border-radius:12px;text-align:center}
@@ -231,7 +234,7 @@ body.edit .emos{max-height:clamp(104px,22svh,196px)}
         <button class="fmt" type="button" role="radio" data-v="latar" aria-checked="false"><span class="th"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l5 7h-2.5l4 5.5h-3l3.5 5H5l3.5-5h-3l4-5.5H7z"/></svg></span><canvas width="126" height="224" aria-hidden="true"></canvas></span><b>Latar Natal</b></button>
       </div>
       <p class="lbl">Jumlah strip</p>
-      <div class="seg sm" id="dbl"><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="2" aria-pressed="false">2</button></div>
+      <div class="seg sm dblc" id="dbl"><button type="button" data-v="1" aria-pressed="true"><canvas width="150" height="104" aria-hidden="true"></canvas><span>1 strip</span></button><button type="button" data-v="2" aria-pressed="false"><canvas width="150" height="104" aria-hidden="true"></canvas><span>2 strip</span></button></div>
       <div id="bgBox" hidden><p class="lbl">Ganti latar</p><div class="bgs" id="bgs"></div></div>
     </div>
   </div>
@@ -794,6 +797,9 @@ async function composeFinal(fm){
 /* contoh gambar tiap tampilan, dibuat dari foto pengguna sendiri */
 let thKey='',thRun=0;
 async function thumbs(){const key=[edGen,dbl,bgSel.kota,bgSel.latar].join('|');if(key===thKey)return;thKey=key;const my=++thRun;
+  {const raw=withEmos(base);for(const b of $('dbl').children){const n=+b.dataset.v,c=b.querySelector('canvas'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+    const hh=c.height-8,ww=hh*raw.width/raw.height,gap=6,tw=ww*n+gap*(n-1),x0=(c.width-tw)/2;g.imageSmoothingQuality='high';
+    for(let k=0;k<n;k++){const x=x0+k*(ww+gap);g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=6;g.shadowOffsetY=2;g.fillStyle='#000';g.fillRect(x,4,ww,hh);g.restore();g.drawImage(raw,x,4,ww,hh)}}}
   for(const b of $('fmts').children){const m=b.dataset.v,c=b.querySelector('canvas'),th=b.querySelector('.th');
     await new Promise(r=>setTimeout(r,60));if(my!==thRun)return;
     let src;try{if(m==='strip'){const raw=withEmos(base);src=document.createElement('canvas');src.width=1080;src.height=1920;const g=src.getContext('2d');
