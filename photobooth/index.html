@@ -210,7 +210,7 @@ body.edit #sEdit{min-height:0;gap:10px;padding-bottom:84px}
 .savegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;height:calc(calc(var(--vh,1vh)*100) - 205px);min-height:360px}
 #sSave .out{min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 #sSave .out img,#sSave .out video,#sSave .out canvas{max-height:100%;max-width:100%;min-height:0;flex:0 1 auto;object-fit:contain;border-radius:10px}
-#sSave .vnote{margin:0;font-size:12px;text-align:center}
+#sSave .vnote{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);margin:0;font-size:11.5px;text-align:center;background:rgba(10,7,4,.82);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap;z-index:3;pointer-events:none}
 .side{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
 .side .lbl{margin:4px 0 0;font-size:11px}
 .dblc button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 4px 6px!important;min-height:0!important}
@@ -968,7 +968,7 @@ function stEl(){for(const id of['outImg','outCv','outVid']){const e=$(id);if(!e.
 function stRect(){const e=stEl();if(!e)return null;const r=e.getBoundingClientRect(),ar=9/16;let w=r.width,h=r.height;if(w/h>ar)w=h*ar;else h=w/ar;return{x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h}}
 async function stPreview(){if(stBusy){stPend=true;return}stBusy=true;try{do{stPend=false;if(!stG)break;const SC=await buildScene(fmt,stG.raw.height/stG.raw.width);if(!stG)break;
     const g=stG.c.getContext('2d');drawScene(g,SC,stG.raw,stG.tmp);const o=$('outCv');if(o.width!==540){o.width=540;o.height=960}o.getContext('2d').drawImage(stG.c,0,0,540,960);o.hidden=false;$('outImg').hidden=true;$('outVid').hidden=true}while(stPend)}catch(e){console.warn(e)}stBusy=false}
-function stBegin(){if(stG)return true;const R=stRect();if(!R||!base)return false;vidJob++;ver++;stopLive();try{$('outVid').pause()}catch(e){}setBusy(null);setActions(false);
+function stBegin(){if(stG)return true;const R=stRect();if(!R||!base)return false;vidJob++;ver++;stopLive(false);freezeOut();setBusy(null);setActions(false);
   stripT[fmt]=stripT[fmt]||{x:0,y:0,k:1};const c=document.createElement('canvas');c.width=1080;c.height=1920;stG={R,raw:withEmos(base),c,tmp:document.createElement('canvas'),moved:false};return true}
 function stEnd(){if(!stG)return;const moved=stG.moved;stG=null;stPend=false;if(moved){stCommit();refresh()}else{refresh()}}
 $('out').addEventListener('pointerdown',e=>{if(!(fmt==='kota'||fmt==='latar')||e.target.closest('#stbar'))return;if(!stEl())return;e.preventDefault();try{$('out').setPointerCapture(e.pointerId)}catch(_){}
@@ -999,8 +999,13 @@ function setBusy(t,p){$('busy').hidden=t==null;if(t!=null){const q=Math.max(0,Ma
 function setActions(ready,p,txt){$('dl').disabled=$('share').disabled=$('qrb').disabled=!ready;const vn=$('vnote');vn.hidden=ready||p==null;if(!vn.hidden)vn.textContent=`${txt||'Foto bergerak sedang dibuat, tunggu sebentar…'} ${Math.round(p)}%`}
 /* tampilkan persen unduhan latar selama menunggu */
 async function withLoad(pr,label,from,to){const tk=setInterval(()=>{if(netP.size)setBusy('Memuat latar…',from+(to-from)*netPct()/100);else setBusy(label,to)},120);try{return await pr}finally{clearInterval(tk)}}
-let liveRaf=0;function stopLive(){cancelAnimationFrame(liveRaf);liveRaf=0;$('outCv').hidden=true}
-async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);stopLive();
+let liveRaf=0;function stopLive(hide=true){cancelAnimationFrame(liveRaf);liveRaf=0;if(hide)$('outCv').hidden=true}
+/* bekukan gambar yang sedang tampil ke kanvas pratinjau, supaya tidak berkedip/kosong saat diproses ulang */
+function freezeOut(){const o=$('outCv'),v=$('outVid'),im=$('outImg');let src=null,w=0,h=0;
+  if(!v.hidden&&v.videoWidth){src=v;w=v.videoWidth;h=v.videoHeight}else if(!im.hidden&&im.naturalWidth){src=im;w=im.naturalWidth;h=im.naturalHeight}
+  if(src){const W2=540,H2=Math.round(540*h/w);if(o.width!==W2||o.height!==H2){o.width=W2;o.height=H2}o.getContext('2d').drawImage(src,0,0,W2,H2)}
+  if(src){o.hidden=false;v.hidden=true;im.hidden=true}try{v.pause()}catch(e){}}
+async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);stopLive(false);freezeOut();
   if(kind==='video'&&!canRec){toast('HP ini belum bisa membuat foto bergerak. Pakai Foto biasa ya.');$('kind').children[0].click();return}
   if(kind==='video'){try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);stopLive();toast('Foto bergerak gagal dibuat di HP ini. Pakai Foto biasa ya.')}}return}
   setBusy('Menyiapkan pratinjau…',5);try{thumbs(null,null,1)}catch(e){}
