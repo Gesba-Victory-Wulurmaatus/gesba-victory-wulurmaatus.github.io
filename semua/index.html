@@ -53,6 +53,7 @@ h1{font:600 22px/1.15 "Cormorant Garamond",Georgia,serif;margin:2px 0 6px}
 }
 .btn:focus-visible,.pv:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .help{flex:none;margin:0;text-align:center;font-size:13px;color:var(--dim)}
+.iabbtn{appearance:none;border:0;border-radius:8px;background:linear-gradient(#ecc982,#b58a3e);color:#1a1006;font:700 12.5px/1 inherit;padding:6px 10px;margin-left:4px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:#f7eedb;color:#1a1006;padding:14px 20px;border-radius:14px;font-size:17px;font-weight:600;max-width:min(92vw,400px);text-align:center;opacity:0;pointer-events:none;transition:.3s;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:8;padding:16px}
@@ -124,7 +125,15 @@ function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.create
 const md=document.getElementById('modal'),mv=document.getElementById('mv');
 document.getElementById('playV').onclick=()=>{md.hidden=false;try{mv.play()}catch(e){}};
 document.getElementById('closeV').onclick=()=>{mv.pause();md.hidden=true};
+/* dibuka dari aplikasi (FB/IG/TikTok): simpan & kirim file tidak bisa di browser bawaan aplikasi → buka di Chrome/Safari */
+const UA=navigator.userAgent,IAB=/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter/i.test(UA),AND=/Android/i.test(UA);
+function inChrome(url){const u=new URL(url,location.href);return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.href)};end`}
+if(IAB){const h=document.querySelector('.help');h.innerHTML=AND?'Dibuka dari Facebook/IG? Supaya <b>Simpan & Kirim</b> jalan, <button type="button" class="iabbtn" id="iabOpen">Buka di Chrome</button>':'Dibuka dari Facebook/IG? Ketuk <b>•••</b> lalu <b>Buka di browser</b> supaya Simpan & Kirim jalan.';
+  const o=document.getElementById('iabOpen');if(o)o.onclick=e=>{e.stopPropagation();location.href=inChrome('https://gesba-victory-wulurmaatus.github.io/semua/')}}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.id==='playV'||b.id==='closeV')return;
+  if(IAB&&(b.dataset.dl||b.dataset.share)){const f=new URL(b.dataset.dl||b.dataset.share,location.href).href;
+    if(AND){toast('Membuka di Chrome…');location.href=inChrome('https://gesba-victory-wulurmaatus.github.io/semua/')}
+    else{toast(f.endsWith('.mp4')?'Ketuk ikon bagikan untuk menyimpan video.':'Tekan lama gambar, lalu pilih Simpan.');setTimeout(()=>{location.href=f},600)}return}
   if(b.dataset.dl){b.disabled=true;try{const blob=await getBlob(b.dataset.dl,b);saveBlob(blob,b.dataset.name);note(b).textContent='';toast('Sudah disimpan. Cek di Galeri atau folder Unduhan.')}
     catch(err){location.href=b.dataset.dl}finally{b.disabled=false}return}
   if(b.dataset.share){const url=b.dataset.share;

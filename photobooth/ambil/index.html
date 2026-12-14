@@ -82,6 +82,10 @@ $('share').onclick=async()=>{
     await navigator.clipboard.writeText(location.href);toast('Link sudah disalin. Tempel di WhatsApp ya.');
   }catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(location.href);toast('Link sudah disalin. Tempel di WhatsApp ya.')}catch(_){toast('Gagal. Coba ketuk Download saja.')}}
 };
+const IAB=/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter/i.test(navigator.userAgent),AND=/Android/i.test(navigator.userAgent);
+if(IAB){const u=new URL(location.href),ic=`intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.href)};end`;
+  if(AND){$('share').innerHTML='Buka di Chrome';$('share').onclick=e=>{e.preventDefault();location.href=ic}}
+  $('tip').hidden=false;setTimeout(()=>{$('tip').innerHTML=(isVid?'':'<b>Tekan lama foto</b> lalu pilih <b>Simpan/Download gambar</b>.<br>')+(AND?'Kalau Download tidak jalan, ketuk <b>Buka di Chrome</b>.':'Kalau tidak bisa, ketuk <b>•••</b> lalu <b>Buka di browser</b>.')},0)}
 })();
 </script>
 </body>

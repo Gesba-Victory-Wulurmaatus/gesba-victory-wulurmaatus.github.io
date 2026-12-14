@@ -47,6 +47,10 @@ section[hidden]{display:none}
 .btn svg{width:20px;height:20px;flex:none}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hero{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,#2a1a0a,#0f0a05);height:min(calc(calc(var(--vh,1vh)*100) - 390px),calc(var(--vh,1vh)*46),420px);min-height:200px;display:grid;place-items:center;position:relative}
+.iab{display:flex;align-items:center;gap:10px;background:#2a1d0e;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.35;color:var(--ink)}
+.iab[hidden]{display:none}
+body.iabon .hero{height:min(calc(calc(var(--vh,1vh)*100) - 470px),calc(var(--vh,1vh)*40),400px);min-height:150px}.iab b{color:var(--gold)}
+.iab button{flex:none;appearance:none;border:0;border-radius:10px;background:linear-gradient(#ecc982,#b58a3e);color:#1a1006;font:700 13px/1 var(--ui);padding:10px 12px;cursor:pointer}
 .herotag{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);border:1px solid var(--line);color:var(--gold);font:600 12px/1 var(--ui);padding:6px 10px;border-radius:999px;letter-spacing:.04em}
 .hero canvas{transition:opacity .28s;position:absolute;top:5%;left:50%;height:90%;width:auto;transform:translateX(-50%) rotate(-4deg);filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
 .note{font-size:13px;color:var(--dim);text-align:center;margin:0}
@@ -238,6 +242,7 @@ body.edit #sEdit{min-height:0;gap:10px;padding-bottom:84px}
 </header>
 
 <section id="sStart">
+  <div class="iab" id="iab" hidden><span id="iabTxt">Dibuka dari Facebook/IG? Supaya bisa <b>simpan & kirim</b>, buka di Chrome.</span><button type="button" id="iabOpen" hidden>Buka di Chrome</button></div>
   <div class="hero"><canvas id="heroCv" width="300" height="900" aria-hidden="true"></canvas><span class="herotag">Contoh hasil</span></div>
   <div><p class="lbl">Mau berapa foto?</p>
     <div class="seg cntc" id="cnt"><button type="button" data-v="2" aria-pressed="false"><svg class="mini" viewBox="0 0 22 56" aria-hidden="true"><rect x=".75" y=".75" width="20.5" height="54.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="7.0" width="15" height="19.5" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="28.5" width="15" height="19.5" rx="1" fill="currentColor" opacity=".55"/></svg><span>2 foto</span></button><button type="button" data-v="3" aria-pressed="false"><svg class="mini" viewBox="0 0 22 56" aria-hidden="true"><rect x=".75" y=".75" width="20.5" height="54.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="7.0" width="15" height="12.3" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="21.3" width="15" height="12.3" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="35.7" width="15" height="12.3" rx="1" fill="currentColor" opacity=".55"/></svg><span>3 foto</span></button><button type="button" data-v="4" aria-pressed="true"><svg class="mini" viewBox="0 0 22 56" aria-hidden="true"><rect x=".75" y=".75" width="20.5" height="54.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="7.0" width="15" height="8.8" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="17.8" width="15" height="8.8" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="28.5" width="15" height="8.8" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="39.2" width="15" height="8.8" rx="1" fill="currentColor" opacity=".55"/></svg><span>4 foto</span></button></div></div>
@@ -291,6 +296,12 @@ body.edit #sEdit{min-height:0;gap:10px;padding-bottom:84px}
   <p class="qrtip" id="qrTip">Buka <b>kamera HP</b> lain, arahkan ke kode ini.<br>Boleh langsung di-scan, tidak perlu menunggu.</p>
   <div class="qrbtns"><button class="btn" id="qrRetry" type="button" hidden>Coba lagi</button><button class="btn pri" id="qrClose" type="button">Tutup</button></div>
 </div></div>
+<div class="qrm" id="iabm" hidden><div class="qrc" role="dialog" aria-modal="true" aria-labelledby="iabT">
+  <h3 id="iabT">Simpan & kirim</h3>
+  <p class="qrtip" id="iabMsg">Menyiapkan hasilmu…</p>
+  <img id="iabImg" alt="Hasil photobooth" hidden style="max-width:100%;max-height:46vh;border-radius:12px;margin:0 auto 12px;display:block">
+  <div class="qrbtns" style="flex-direction:column"><button class="btn pri" id="iabGo" type="button" hidden>Buka di Chrome</button><button class="btn" id="iabCopy" type="button" hidden>Salin link</button><button class="btn" id="iabRetry" type="button" hidden>Coba lagi</button><button class="btn" id="iabClose" type="button">Tutup</button></div>
+</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -342,14 +353,15 @@ function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=nul
 $('cancel').onclick=()=>{busy=false;stopCam();show('sStart')};
 let actx=null;document.addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume()}catch(e){}},true);
 function beep(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),v=actx.createGain();o.frequency.value=f;v.gain.value=.08;o.connect(v);v.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
-function grab(v){const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));return new Promise(r=>crop(v,v.videoWidth,v.videoHeight,facing==='user',Math.round(v.videoWidth*k),Math.round(v.videoHeight*k)).toBlob(b=>r(b),'image/jpeg',.88))}
+/* rekam klip foto bergerak: ±24 fps, ukuran secukupnya, encode JPEG paralel supaya gerakannya mulus (tidak patah-patah) */
+function grab(v){const k=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight));return new Promise(r=>crop(v,v.videoWidth,v.videoHeight,facing==='user',Math.round(v.videoWidth*k),Math.round(v.videoHeight*k)).toBlob(b=>r(b),'image/jpeg',.85))}
 $('shoot').onclick=async()=>{if(busy)return;const retake=!!shots[cur]||shots.filter(Boolean).length===N;busy=true;$('shoot').disabled=true;$('next').disabled=true;const v=$('vid'),frames=[],idx=cur;
-  $('cam').classList.add('on');let rec=true;(async()=>{while(rec){const t0=performance.now();const b=await grab(v);if(b)frames.push({b,t:t0});await wait(Math.max(0,66-(performance.now()-t0)))}})();
+  $('cam').classList.add('on');let rec=true,inflight=0;(async()=>{while(rec){const t0=performance.now();if(inflight<4&&v.readyState>=2){inflight++;grab(v).then(b=>{inflight--;if(b)frames.push({b,t:t0})},()=>{inflight--})}await wait(Math.max(4,50-(performance.now()-t0)))}})();
   for(let n=3;n>0&&busy;n--){$('cd').textContent=n;beep(660,.08);await wait(800)}
   $('cd').textContent='';if(!busy){rec=false;$('cam').classList.remove('on');return}
   shots[idx]=crop(v,v.videoWidth,v.videoHeight,facing==='user',v.videoWidth,v.videoHeight);beep(1200,.12);
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
-  await wait(450);rec=false;$('cam').classList.remove('on');clips[idx]=frames;
+  await wait(450);rec=false;$('cam').classList.remove('on');for(let k=0;k<40&&inflight>0;k++)await wait(25);frames.sort((x,y)=>x.t-y.t);clips[idx]=frames;
   const empty=shots.findIndex(s=>!s);if(empty>=0)cur=empty;busy=false;$('shoot').disabled=false;sync();
   if(empty<0&&!retake){$('msg').textContent='Semua foto selesai! Lanjut ke hias…';await wait(900);if(shots.every(Boolean)&&!$('sCam').hidden){stopCam();openEditor()}}};
 $('next').onclick=()=>{if(shots.filter(Boolean).length<N)return;stopCam();openEditor()};
@@ -1095,10 +1107,10 @@ function qrStat(t,cls){const e=$('qrStat');e.textContent=t;e.className='qrstat '
 /* foto diubah ke JPG (ukuran 4-6x lebih kecil, kualitas nyaris sama) supaya upload cepat */
 async function upBlob(b){if(b.type!=='image/png')return b;const im=await createImageBitmap(b),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0);return await new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
 const rid=()=>{const a=crypto.getRandomValues(new Uint8Array(9));return 'pb-'+[...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
-let qcur=null;function upload(b,type,pid,my){return new Promise((res,rej)=>{const x=new XMLHttpRequest(),fd=new FormData();
+let qcur=null;function upload(b,type,pid,my,onp){return new Promise((res,rej)=>{const x=new XMLHttpRequest(),fd=new FormData();
   fd.append('file',b);fd.append('upload_preset',CLD.preset);fd.append('public_id',pid);
   x.open('POST',`https://api.cloudinary.com/v1_1/${CLD.cloud}/${type}/upload`);
-  x.upload.onprogress=e=>{if(e.lengthComputable&&upCache.get(qcur)===my)qrStat(`Mengirim foto… ${Math.min(99,Math.round(e.loaded/e.total*100))}%`)};
+  x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(Math.min(99,Math.round(e.loaded/e.total*100)));if(e.lengthComputable&&upCache.get(qcur)===my)qrStat(`Mengirim foto… ${Math.min(99,Math.round(e.loaded/e.total*100))}%`)};
   x.onload=()=>{try{const j=JSON.parse(x.responseText);j.secure_url?res(j.secure_url):rej(j)}catch(e){rej(e)}};x.onerror=rej;x.timeout=300000;x.ontimeout=rej;x.send(fd)})}
 function showQR(url){const page='https://gesba-victory-wulurmaatus.github.io/photobooth/ambil/?u='+encodeURIComponent(url.replace('https://res.cloudinary.com/',''));
   const q=qrcode(0,'M');q.addData(page);q.make();$('qrBox').innerHTML=q.createImgTag(8,8);$('qrBox').querySelector('img').alt='Kode QR untuk download foto';
@@ -1124,11 +1136,32 @@ $('qrClose').onclick=()=>{$('qrm').hidden=true};
 $('qrm').onclick=e=>{if(e.target.id==='qrm')$('qrm').hidden=true};
 if(!CLD.cloud||!CLD.preset){$('qrb').hidden=true;$('qrb').parentElement.classList.remove('three')}
 window.__pbCLD=CLD;
-$('dl').onclick=()=>{if(!outBlob)return;const cp=copyCap();const u=URL.createObjectURL(outBlob),a=document.createElement('a');a.href=u;a.download=outName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);cp.then(ok=>toast(ok?'Sudah tersimpan di HP. Hashtag juga sudah disalin, tinggal tempel di caption.':'Sudah tersimpan di HP. Cek Galeri atau folder Unduhan.'))};
+/* ===== dibuka dari aplikasi (FB, IG, TikTok, dll): browser bawaan aplikasi tidak bisa simpan/bagikan file.
+   Solusi: hasil dikirim ke penyimpanan online, lalu dibuka di Chrome/Safari lewat halaman download. ===== */
+const UA=navigator.userAgent,IAB=/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter/i.test(UA),AND=/Android/i.test(UA);
+function inChrome(url){const u=new URL(url);return `intent://${u.host}${u.pathname}${u.search}${u.hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`}
+function pageOf(url){return 'https://gesba-victory-wulurmaatus.github.io/photobooth/ambil/?u='+encodeURIComponent(url.replace('https://res.cloudinary.com/',''))}
+async function ensureUpload(onp){const blob=outBlob;let st=upCache.get(blob);if(st){if(st.url)return st.url;onp&&onp(60);return await st.p}
+  const type=blob.type.startsWith('video')?'video':'image';const b=await upBlob(blob);const ext=type==='video'?(b.type.includes('mp4')?'mp4':'webm'):'jpg';const pid=rid();
+  st={url:null,pre:`https://res.cloudinary.com/${CLD.cloud}/${type}/upload/${pid}.${ext}`};qcur=blob;upCache.set(blob,st);st.p=upload(b,type,pid,st,onp);
+  try{const url=await st.p;st.url=url;return url}catch(e){upCache.delete(blob);throw e}}
+async function iabSave(){if(!outBlob)return;copyCap();const m=$('iabm');m.hidden=false;$('iabGo').hidden=true;$('iabCopy').hidden=true;$('iabImg').hidden=true;$('iabRetry').hidden=true;
+  const msg=$('iabMsg');msg.textContent='Menyiapkan hasilmu… 0%';
+  try{const url=await ensureUpload(p=>{msg.textContent='Menyiapkan hasilmu… '+p+'%'});const page=pageOf(url);$('iabGo').dataset.page=page;
+    if(AND){msg.innerHTML='Browser Facebook/IG tidak bisa menyimpan langsung.<br>Ketuk tombol di bawah, hasilmu terbuka di <b>Chrome</b> dan bisa disimpan & dikirim.';$('iabGo').hidden=false}
+    else{msg.innerHTML=outBlob.type.startsWith('image')?'<b>Tekan lama gambar</b> lalu pilih <b>Simpan</b>.<br>Atau salin link, lalu buka di <b>Safari</b>.':'Salin link, lalu buka di <b>Safari</b> untuk menyimpan video.';
+      if(outBlob.type.startsWith('image')){$('iabImg').src=url;$('iabImg').hidden=false}}
+    $('iabCopy').hidden=false}
+  catch(e){console.warn(e);msg.textContent='Gagal menyiapkan. Cek internet lalu coba lagi.';$('iabRetry').hidden=false}}
+$('iabGo').onclick=()=>{location.href=inChrome($('iabGo').dataset.page)};
+$('iabCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('iabGo').dataset.page);toast('Link sudah disalin. Tempel di Chrome/Safari.')}catch(e){prompt('Salin link ini:',$('iabGo').dataset.page)}};
+$('iabRetry').onclick=iabSave;$('iabClose').onclick=()=>{$('iabm').hidden=true};
+if(IAB){$('iab').hidden=false;document.body.classList.add('iabon');if(AND){$('iabOpen').hidden=false;$('iabOpen').onclick=()=>{location.href=inChrome(location.href)}}else $('iabTxt').innerHTML='Dibuka dari aplikasi. Supaya bisa simpan & kirim, ketuk <b>•••</b> lalu <b>Buka di browser</b>.'}
+$('dl').onclick=()=>{if(!outBlob)return;if(IAB)return iabSave();const cp=copyCap();const u=URL.createObjectURL(outBlob),a=document.createElement('a');a.href=u;a.download=outName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);cp.then(ok=>toast(ok?'Sudah tersimpan di HP. Hashtag juga sudah disalin, tinggal tempel di caption.':'Sudah tersimpan di HP. Cek Galeri atau folder Unduhan.'))};
 const TAGS='#KamuAdalahTerangDunia #IbadahPranatal2026 #GesbaVictoryWulurmaatus',CAPTION='Merry Christmas ✨\n\n'+TAGS;
 /* caption + hashtag ikut disalin, supaya tinggal tempel di IG/FB/TikTok (aplikasi itu sering membuang teks bawaan) */
 function copyCap(){try{const p=navigator.clipboard&&navigator.clipboard.writeText(CAPTION);return p?p.then(()=>1,()=>0):Promise.resolve(0)}catch(e){return Promise.resolve(0)}}
-$('share').onclick=async()=>{if(!outBlob)return;const f=new File([outBlob],outName,{type:outBlob.type});const cp=copyCap();
+$('share').onclick=async()=>{if(!outBlob)return;if(IAB)return iabSave();const f=new File([outBlob],outName,{type:outBlob.type});const cp=copyCap();
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:CAPTION});if(await cp)toast('Hashtag sudah disalin. Kalau belum muncul, tempel di caption.')}catch(e){if(e&&e.name!=='AbortError')toast('Gagal kirim. Ketuk Simpan, lalu kirim dari Galeri.')}}
   else{toast('HP ini tidak bisa langsung kirim. Disimpan dulu ya, lalu kirim dari Galeri.');$('dl').click()}};
 
@@ -1142,7 +1175,7 @@ async function drawHero(){if(heroBusy)return;heroBusy=true;try{await fontsReady(
 drawHero();
 setInterval(()=>{if($('sStart').hidden||document.hidden)return;const h=$('heroCv');h.style.opacity=0;setTimeout(async()=>{heroI++;await drawHero();h.style.opacity=1},280)},2800);
 show('sStart');
-window.__pb={composeFinal,get stripT(){return stripT},get stHi(){return stHi},get shots(){return shots},get adj(){return adj},get aSel(){return aSel},get rects(){return base&&base.rects},async setMedia(imgs,clipSets){N=imgs.length;shots=imgs.map(im=>crop(im,im.naturalWidth||im.width,im.naturalHeight||im.height,false,im.naturalWidth||im.width,im.naturalHeight||im.height));clips=clipSets||Array(N).fill(null);await openEditor()},setTheme(t){theme=t},setFmt(f,d){fmt=f;dbl=d},setN(n){N=n},async stripPNG(th){theme=th;fx=TPL[th].fx||'asli';fxCache.clear();slotCache.clear();clipCache.clear();await fontsReady();return withEmos(drawStrip()).toDataURL('image/jpeg',.85)},get emos(){return emos},composeFinal,get outBlob(){return outBlob},set fmtV(v){fmt=v},refresh};
+window.__pb={get clips(){return clips},composeFinal,get stripT(){return stripT},get stHi(){return stHi},get shots(){return shots},get adj(){return adj},get aSel(){return aSel},get rects(){return base&&base.rects},async setMedia(imgs,clipSets){N=imgs.length;shots=imgs.map(im=>crop(im,im.naturalWidth||im.width,im.naturalHeight||im.height,false,im.naturalWidth||im.width,im.naturalHeight||im.height));clips=clipSets||Array(N).fill(null);await openEditor()},setTheme(t){theme=t},setFmt(f,d){fmt=f;dbl=d},setN(n){N=n},async stripPNG(th){theme=th;fx=TPL[th].fx||'asli';fxCache.clear();slotCache.clear();clipCache.clear();await fontsReady();return withEmos(drawStrip()).toDataURL('image/jpeg',.85)},get emos(){return emos},composeFinal,get outBlob(){return outBlob},set fmtV(v){fmt=v},refresh};
 }
 </script>
 </body>
