@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<link rel="preload" as="image" href="demo/d1.webp" fetchpriority="high"><link rel="preload" as="image" href="demo/d2.webp" fetchpriority="high"><link rel="preload" as="image" href="demo/d3.webp" fetchpriority="high"><link rel="preload" as="image" href="demo/d4.webp" fetchpriority="high">
 <script>(function(){function s(){var h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty("--vh",h/100+"px")}s();addEventListener("resize",s);addEventListener("orientationchange",function(){setTimeout(s,300)});if(window.visualViewport)visualViewport.addEventListener("resize",s)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Photobooth Pra-Natal GESBA Victory</title>
@@ -711,7 +712,7 @@ let adj=[];const ADJ0={z:1,px:.5,py:.3};const adjOf=i=>adj[i]||ADJ0;const adjKey
 function placeIn(w0,h0,w,h,i){const a=adjOf(i),s=Math.max(w/w0,h/h0)*a.z,dw=w0*s,dh=h0*s,left=(w-dw)*a.px,top=(h-dh)*a.py;return{sx:-left/s,sy:-top/s,sw:w/s,sh:h/s}}
 const slotCache=new Map();function slotImg(i,ph){const k=fx+'_'+ph+'_'+adjKey(i),o=slotCache.get(i);if(o&&o.k===k)return o.c;const c=cropTo(applyFx(shots[i],i),PW,ph,i);slotCache.set(i,{k,c});return c}
 function cropTo(img,w,h,i){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';const r=placeIn(img.width,img.height,w,h,i);g.drawImage(img,r.sx,r.sy,r.sw,r.sh,0,0,w,h);return c}
-async function fontsReady(){if(!PIMG.qr)PIMG.qr=await ld('bg/qr-pb.png');await Promise.all(['rays','kamu','adalah','terang','dunia','matius','flake'].map(async k=>{PIMG[k]=PIMG[k]||await ld('../a/'+k+'.webp')}));await Promise.all(Object.values(LOGO).map(v=>logoTinted(v)));await Promise.all(['100px "Pinyon Script"','italic 30px "Cormorant Garamond"','600 30px "Cormorant Garamond"','30px "Bebas Neue"','20px "Share Tech Mono"'].map(f=>document.fonts.load(f))).catch(()=>{})}
+async function fontsReady(){if(!PIMG.qr)PIMG.qr=await ld('bg/qr-pb.png');await Promise.all(['rays','kamu','adalah','terang','dunia','matius','flake'].map(async k=>{PIMG[k]=PIMG[k]||await ld('ta/'+k+'.webp')}));await Promise.all(Object.values(LOGO).map(v=>logoTinted(v)));await Promise.all(['100px "Pinyon Script"','italic 30px "Cormorant Garamond"','600 30px "Cormorant Garamond"','30px "Bebas Neue"','20px "Share Tech Mono"'].map(f=>document.fonts.load(f))).catch(()=>{})}
 /* holes=true: area foto dilubangi (untuk video, foto bergerak diisi dari belakang) */
 function drawStrip(holes=false,imgs=null){const t=TPL[theme],L=layout(),c=document.createElement('canvas');c.width=W;c.height=L.H;const g=c.getContext('2d');
   t.bg(g,W,L.H);t.top(g,W);c.rects=[];
@@ -744,7 +745,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if
 const STK=[...Array(61)].map((_,i)=>'stk/s'+String(i+1).padStart(2,'0')+'.webp'),STKI={};
 const stkImg=src=>STKI[src]||(STKI[src]=ld(src).then(im=>{if(!im)delete STKI[src];return im}));
 let stkPre=false;function preloadStk(){if(stkPre)return;stkPre=true;(async()=>{for(const s of STK){await stkImg(s)}})()}
-$('emos').innerHTML=STK.map((src,i)=>`<button class="emo" type="button" data-s="${src}" aria-label="Tempel stiker ${i+1}"><img src="${src}" alt="" decoding="async"></button>`).join('');
+$('emos').innerHTML=STK.map((src,i)=>`<button class="emo" type="button" data-s="${src}" aria-label="Tempel stiker ${i+1}"><img src="${src}" alt="" decoding="async" loading="lazy"></button>`).join('');
 $('emos').addEventListener('click',async e=>{const b=e.target.closest('.emo');if(!b)return;const p=stkImg(b.dataset.s);const t=setTimeout(()=>toast('Memuat stiker…'),300);const im=await p;clearTimeout(t);if(!im){toast('Stiker gagal dimuat. Periksa internet, lalu ketuk lagi.');return}const n=emos.length,L=layout();
   emos.push({img:im,x:PX+PW*(.18+.32*(n%3)),y:L.y(Math.floor(n/3)%N)+L.ph*.28,s:190,r:(n%2?.12:-.1)});sel=emos.length-1;commit();syncSel();render()});
 /* riwayat stiker: urungkan / ulangi */
@@ -1170,11 +1171,14 @@ $('share').onclick=async()=>{if(!outBlob)return;if(IAB)return iabSave();const f=
 
 /* hero: contoh strip di layar awal */
 /* contoh hasil di layar awal: foto contoh + ganti-ganti bingkai, biar orang punya gambaran */
-const HERO_T=['terang','merah','film','salju','kado','digicam','ceria','retro'].filter(t=>TPL[t]);let heroI=0,heroImgs=null,heroBusy=false;
-async function heroPhotos(){if(heroImgs)return heroImgs;const r=await Promise.all([1,2,3,4].map(i=>ld('demo/d'+i+'.jpg')));if(r.every(Boolean))heroImgs=r;return r}
-async function drawHero(){if(heroBusy)return;heroBusy=true;try{await fontsReady();const ph=await heroPhotos();const keep=theme;theme=HERO_T[heroI%HERO_T.length];
-  let s;try{const L=layout();const imgs=ph.every(Boolean)?[...Array(N)].map((_,i)=>cropTo(ph[i%ph.length],PW,L.ph,-1)):[];s=drawStrip(false,imgs)}finally{theme=keep}
+const HERO_T=['merah','terang','film','salju','kado','digicam','ceria','retro'].filter(t=>TPL[t]);let heroI=0,heroImgs=null,heroBusy=false;
+function heroPhotos(){if(!heroImgs){heroImgs=Promise.all([1,2,3,4].map(i=>ld('demo/d'+i+'.webp'))).then(r=>{heroReady=r.every(Boolean)?r:null;if(heroReady)drawHero()})}return heroReady}
+let heroReady=null;
+/* langsung digambar (bingkai dulu), foto contoh menyusul begitu termuat */
+async function drawHero(){if(heroBusy)return;heroBusy=true;try{const ph=heroPhotos();const keep=theme;theme=HERO_T[heroI%HERO_T.length];
+  let s;try{const L=layout();const imgs=ph?[...Array(N)].map((_,i)=>cropTo(ph[i%ph.length],PW,L.ph,-1)):[];s=drawStrip(false,imgs)}finally{theme=keep}
   const h=$('heroCv');h.width=300;h.height=Math.round(300*s.height/s.width);h.getContext('2d').drawImage(s,0,0,h.width,h.height)}catch(e){console.warn(e)}heroBusy=false}
+fontsReady().then(()=>drawHero());
 drawHero();
 setInterval(()=>{if($('sStart').hidden||document.hidden)return;const h=$('heroCv');h.style.opacity=0;setTimeout(async()=>{heroI++;await drawHero();h.style.opacity=1},280)},2800);
 show('sStart');
