@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Pinyon+Script&family=Bebas+Neue&family=Share+Tech+Mono&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="mp4-muxer.min.js" defer></script>
+<script src="qrcode.js" defer></script>
 <style>
 :root{color-scheme:dark;--bg:#0b0805;--card:#16100a;--line:rgba(217,180,106,.22);--ink:#f5ead2;--gold:#e0bd74;--dim:#a89a82;--ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:rgba(0,0,0,0)}
@@ -50,6 +51,24 @@ section[hidden]{display:none}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,8,5,0),var(--bg) 30%)}
 .bar>div{max-width:488px;margin:0 auto;display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
 .bar>div.one{grid-template-columns:1fr}
+.bar .btn svg{width:20px;height:20px;flex:none}
+.bar>div.three{grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bar>div.three .btn{flex-direction:column;gap:4px;padding:8px 4px;min-height:62px;font-size:13.5px;line-height:1.15;text-align:center}
+.bar>div.three .btn svg{width:22px;height:22px;flex:none}
+.qrm{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:20px}
+.qrm[hidden]{display:none}
+.qrc{width:min(360px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center}
+.qrc h3{margin:0 0 14px;font:700 20px/1.2 var(--ui);color:var(--ink)}
+.qrbox{background:#fff;border-radius:16px;aspect-ratio:1;display:grid;place-items:center;padding:14px;margin:0 auto;width:min(270px,100%)}
+.qrbox img{width:100%;height:100%;image-rendering:pixelated}
+.qrwait p{color:#3a2a12;font:600 15px/1.3 var(--ui);margin:12px 8px 0}
+.qrwait p.err{color:#b3261e}
+.spin[hidden]{display:none}
+.spin{width:40px;height:40px;margin:0 auto;border:4px solid #e9dcc2;border-top-color:#b58a3e;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.qrtip{color:var(--dim);font-size:15px;line-height:1.45;margin:14px 0 16px}.qrtip b{color:var(--ink)}
+.qrbtns{display:flex;gap:10px}
+
 /* kamera */
 .cam{position:relative;width:100%;aspect-ratio:720/530;border-radius:18px;overflow:hidden;background:#120c06;border:1px solid var(--line)}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scaleX(-1)}
@@ -186,9 +205,15 @@ body.compact header{padding:10px 0 4px}body.compact .steps{margin-top:0}
       <div id="bgBox" hidden><p class="lbl">Ganti latar</p><div class="bgs" id="bgs"></div></div>
     </div>
   </div>
-  <div class="bar"><div><button class="btn" id="dl" type="button">Simpan</button><button class="btn pri" id="share" type="button">Kirim / Bagikan</button></div></div>
+  <div class="bar"><div class="three"><button class="btn" id="dl" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Simpan</button><button class="btn" id="qrb" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>Bagikan lewat QR</button><button class="btn pri" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Kirim</button></div></div>
 </section>
 </div>
+<div class="qrm" id="qrm" hidden><div class="qrc" role="dialog" aria-modal="true" aria-labelledby="qrT">
+  <h3 id="qrT">Bagikan lewat QR</h3>
+  <div class="qrbox" id="qrBox"><div class="qrwait"><div class="spin"></div><p id="qrMsg">Menyiapkan QR… 0%</p></div></div>
+  <p class="qrtip" id="qrTip">Buka <b>kamera HP</b> lain, arahkan ke kode ini.<br>Fotonya langsung bisa didownload.</p>
+  <div class="qrbtns"><button class="btn" id="qrRetry" type="button" hidden>Coba lagi</button><button class="btn pri" id="qrClose" type="button">Tutup</button></div>
+</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -736,7 +761,7 @@ $('bgs').addEventListener('click',e=>{const b=e.target.closest('.bgb');if(!b)ret
 let outBlob=null,outName='',ver=0,vidJob=0;
 const canRec=!!(window.VideoEncoder||(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream));
 function setBusy(t,p){$('busy').hidden=t==null;if(t!=null){$('busyTxt').textContent=t;$('progBar').style.width=(p||0)+'%'}}
-function setActions(ready,p){$('dl').disabled=$('share').disabled=!ready;const vn=$('vnote');vn.hidden=ready||p==null;if(!vn.hidden)vn.textContent=`Foto bergerak sedang dibuat, tunggu sebentar… ${p}%`}
+function setActions(ready,p){$('dl').disabled=$('share').disabled=$('qrb').disabled=!ready;const vn=$('vnote');vn.hidden=ready||p==null;if(!vn.hidden)vn.textContent=`Foto bergerak sedang dibuat, tunggu sebentar… ${p}%`}
 let liveRaf=0;function stopLive(){cancelAnimationFrame(liveRaf);liveRaf=0;$('outCv').hidden=true}
 async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);stopLive();
   if(kind==='video'&&!canRec){toast('HP ini belum bisa membuat foto bergerak. Pakai Foto biasa ya.');$('kind').children[0].click();return}
@@ -824,6 +849,33 @@ async function makeVideo(my){
   outBlob=blob;outName='Photobooth Merry Christmas GESBA Victory.'+(blob.type.includes('mp4')?'mp4':'webm');
   stopLive();const v=$('outVid');v.src=URL.createObjectURL(outBlob);v.hidden=false;$('outImg').hidden=true;setBusy(null);setActions(true);try{v.play()}catch(e){}toast('Foto bergerak siap! Ketuk Kirim atau Simpan.')}
 
+
+/* ---- Bagikan lewat QR (upload ke Cloudinary, QR ke halaman ambil) ---- */
+const CLD={cloud:'',preset:''};
+const upCache=new WeakMap();let qrJob=0;
+function qrMsg(t,err){const m=$('qrMsg');if(m){m.textContent=t;m.classList.toggle('err',!!err);const s=m.previousElementSibling;if(s)s.hidden=!!err}}
+function qrWait(){$('qrBox').innerHTML='<div class="qrwait"><div class="spin"></div><p id="qrMsg"></p></div>'}
+async function upBlob(){let b=outBlob;
+  if(b.type==='image/png'&&b.size>9.5e6){const im=await createImageBitmap(b),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);b=await new Promise(r=>c.toBlob(r,'image/jpeg',.95))}
+  return b}
+function upload(b,my){return new Promise((res,rej)=>{const x=new XMLHttpRequest(),fd=new FormData();
+  fd.append('file',b,outName.replace(/\.png$/,b.type==='image/jpeg'?'.jpg':'.png'));fd.append('upload_preset',CLD.preset);
+  x.open('POST',`https://api.cloudinary.com/v1_1/${CLD.cloud}/auto/upload`);
+  x.upload.onprogress=e=>{if(e.lengthComputable&&my===qrJob)qrMsg(`Menyiapkan QR… ${Math.min(99,Math.round(e.loaded/e.total*100))}%`)};
+  x.onload=()=>{try{const j=JSON.parse(x.responseText);j.secure_url?res(j.secure_url):rej(j)}catch(e){rej(e)}};x.onerror=rej;x.timeout=180000;x.ontimeout=rej;x.send(fd)})}
+function showQR(url){const page='https://gesba-victory-wulurmaatus.github.io/photobooth/ambil/?u='+encodeURIComponent(url.replace('https://res.cloudinary.com/',''));
+  const q=qrcode(0,'M');q.addData(page);q.make();$('qrBox').innerHTML=q.createImgTag(8,8);$('qrBox').querySelector('img').alt='Kode QR untuk download foto';
+  $('qrTip').hidden=false;$('qrBox').dataset.url=page}
+async function openQR(){if(!outBlob)return;const blob=outBlob,my=++qrJob;$('qrm').hidden=false;$('qrRetry').hidden=true;$('qrTip').hidden=true;qrWait();qrMsg('Menyiapkan QR… 0%');
+  if(!CLD.cloud||!CLD.preset){qrMsg('Fitur QR belum diaktifkan.',1);return}
+  if(!navigator.onLine){qrMsg('HP sedang tidak ada internet. Nyalakan data/WiFi lalu coba lagi.',1);$('qrRetry').hidden=false;return}
+  try{let url=upCache.get(blob);if(!url){url=await upload(await upBlob(),my);upCache.set(blob,url)}if(my!==qrJob)return;showQR(url)}
+  catch(e){if(my!==qrJob)return;console.warn(e);qrMsg('Gagal menyiapkan QR. Cek internet lalu ketuk Coba lagi.',1);$('qrRetry').hidden=false}}
+$('qrb').onclick=openQR;$('qrRetry').onclick=openQR;
+$('qrClose').onclick=()=>{qrJob++;$('qrm').hidden=true};
+$('qrm').onclick=e=>{if(e.target.id==='qrm'){qrJob++;$('qrm').hidden=true}};
+if(!CLD.cloud||!CLD.preset){$('qrb').hidden=true;$('qrb').parentElement.classList.remove('three')}
+window.__pbCLD=CLD;
 $('dl').onclick=()=>{if(!outBlob)return;const u=URL.createObjectURL(outBlob),a=document.createElement('a');a.href=u;a.download=outName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);toast('Sudah tersimpan di HP. Cek Galeri atau folder Unduhan.')};
 $('share').onclick=async()=>{if(!outBlob)return;const f=new File([outBlob],outName,{type:outBlob.type});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Merry Christmas ✨ #KamuAdalahTerangDunia'})}catch(e){if(e&&e.name!=='AbortError')toast('Gagal kirim. Ketuk Simpan, lalu kirim dari Galeri.')}}

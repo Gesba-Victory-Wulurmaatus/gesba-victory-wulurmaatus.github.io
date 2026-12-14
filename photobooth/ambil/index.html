@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Foto Photobooth Pra-Natal GESBA Victory</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Foto Photobooth Pra-Natal GESBA Victory">
+<meta property="og:description" content="Ketuk untuk melihat dan download fotonya. #KamuAdalahTerangDunia">
+<meta property="og:image" content="https://gesba-victory-wulurmaatus.github.io/photobooth/og-pb.jpg">
+<meta name="theme-color" content="#0a0704">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0805;--card:#16100a;--line:rgba(217,180,106,.22);--ink:#f5ead2;--gold:#e0bd74;--dim:#a89a82;--ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui)}
+main{min-height:100svh;max-width:520px;margin:0 auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+header{text-align:center}
+.brand{font:400 34px/1 "Pinyon Script",cursive;color:var(--gold);margin:0}
+.sub{margin:4px 0 0;color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.media{flex:1;min-height:0;display:grid;place-items:center}
+.media img,.media video{max-width:100%;max-height:62svh;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6);display:block}
+.tip{text-align:center;color:var(--dim);font-size:14px;line-height:1.45;margin:0}
+.tip b{color:var(--ink)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{appearance:none;border:2px solid var(--gold);background:transparent;color:var(--gold);font:700 17px/1 var(--ui);min-height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;cursor:pointer}
+.btn.pri{background:linear-gradient(#ecc982,#b58a3e);color:#1a1006;border-color:transparent}
+.btn svg{width:22px;height:22px}
+.more{text-align:center;font-size:14px;color:var(--dim);margin:0}
+.more a{color:var(--gold);font-weight:600}
+.err{text-align:center;padding:40px 10px;color:var(--ink);font-size:17px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;transition:.25s;background:#f5ead2;color:#1a1006;font-weight:600;padding:12px 18px;border-radius:12px;max-width:88vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main>
+  <header><p class="brand">Merry Christmas</p><p class="sub">Photobooth · GESBA Victory</p></header>
+  <div class="media" id="media"><p class="tip">Memuat foto…</p></div>
+  <p class="tip" id="tip" hidden></p>
+  <div class="btns" id="btns" hidden>
+    <a class="btn pri" id="dl" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</a>
+    <button class="btn" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Kirim</button>
+  </div>
+  <p class="more">Mau bikin juga? <a href="https://gesba-victory-wulurmaatus.github.io/photobooth/">Coba Photobooth</a></p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3500)}
+const u=new URLSearchParams(location.search).get('u')||'';
+const m=u.match(/^([\w-]+)\/(image|video)\/upload\/((?:v\d+\/)?[\w\/.\-]+\.(png|jpg|jpeg|mp4|webm))$/i);
+if(!m){$('media').innerHTML='<p class="err">Link foto tidak ditemukan.<br>Coba scan ulang kode QR-nya.</p>';return}
+const [,cloud,type,rest,ext]=m, base='https://res.cloudinary.com/'+cloud+'/'+type+'/upload/';
+const src=base+rest, dl=base+'fl_attachment:Photobooth_Natal_GESBA_Victory/'+rest;
+const isVid=type==='video', name='Photobooth Natal GESBA Victory.'+ext.toLowerCase();
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let el;
+if(isVid){el=document.createElement('video');el.src=src;el.controls=true;el.loop=true;el.muted=false;el.playsInline=true;el.setAttribute('playsinline','');el.preload='auto'}
+else{el=new Image();el.alt='Foto photobooth';el.src=src}
+el.onerror=()=>{$('media').innerHTML='<p class="err">Foto belum bisa dimuat.<br>Cek internet lalu muat ulang halaman ini.</p>'};
+$('media').innerHTML='';$('media').appendChild(el);
+$('dl').href=dl;$('btns').hidden=false;$('tip').hidden=false;
+$('tip').innerHTML=isVid?'Ketuk <b>Download</b> untuk menyimpan video ke HP.'
+  :(ios?'Ketuk <b>Download</b>, atau <b>tekan lama foto</b> lalu pilih <b>Simpan ke Foto</b>.':'Ketuk <b>Download</b> untuk menyimpan foto ke Galeri.');
+$('dl').onclick=()=>toast(isVid?'Video sedang didownload…':'Foto sedang didownload…');
+let file=null;
+$('share').onclick=async()=>{
+  try{
+    if(!file){toast('Menyiapkan…');const b=await (await fetch(src)).blob();file=new File([b],name,{type:b.type})}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:'#KamuAdalahTerangDunia'});return}
+    if(navigator.share){await navigator.share({url:location.href});return}
+    await navigator.clipboard.writeText(location.href);toast('Link sudah disalin. Tempel di WhatsApp ya.');
+  }catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(location.href);toast('Link sudah disalin. Tempel di WhatsApp ya.')}catch(_){toast('Gagal. Coba ketuk Download saja.')}}
+};
+})();
+</script>
+</body>
+</html>
