@@ -109,6 +109,27 @@ section[hidden]{display:none}
 .back{color:var(--dim);font-size:13px;text-align:center;display:block;margin:6px 0 0}
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);background:#f5ead2;color:#1a1006;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(92vw,380px);opacity:0;pointer-events:none;transition:.3s;z-index:9;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* layar simpan: pratinjau kiri, pengaturan kanan, tanpa scroll */
+body.compact header .brand,body.compact header .sub{display:none}
+body.compact header{padding:10px 0 4px}body.compact .steps{margin-top:0}
+#sSave{gap:10px;padding-bottom:84px}
+.savetop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.savetop .link{padding:8px 0;font-size:14px}
+.seg.sm{padding:3px;border-radius:10px}.seg.sm button{min-height:36px;padding:6px 10px;font-size:14px}
+.savegrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;height:calc(100svh - 205px);min-height:360px}
+#sSave .out{min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#sSave .out img,#sSave .out video,#sSave .out canvas{max-height:100%;max-width:100%;min-height:0;flex:0 1 auto;object-fit:contain;border-radius:10px}
+#sSave .vnote{margin:0;font-size:12px;text-align:center}
+.side{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.side .lbl{margin:4px 0 0;font-size:11px}
+.side .fmts{gap:6px}
+.side .fmt{grid-template-columns:30px 1fr;padding:8px;gap:8px;border-radius:12px}
+.side .fmt .ic{width:30px;height:30px;border-radius:8px}.side .fmt .ic svg{width:20px;height:20px}
+.side .fmt b{font-size:14px}
+.side #bgBox{min-height:0;display:flex;flex-direction:column;flex:1}
+.side .bgs{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;gap:6px;overflow-y:auto;min-height:0;flex:1 1 0;padding:2px;align-content:start}
+.side .bgb{width:100%;height:auto;min-height:0;flex:none}.side .bgb img{aspect-ratio:9/16;height:auto}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -149,19 +170,22 @@ section[hidden]{display:none}
 </section>
 
 <section id="sSave" hidden>
-  <button class="link" id="backEdit" type="button" style="padding:0;margin:-4px 0 -4px">‹ Kembali hias</button>
-  <div class="seg" id="kind"><button type="button" data-v="foto" aria-pressed="true">Foto</button><button type="button" data-v="video" aria-pressed="false">Foto bergerak</button></div>
-  <div class="out" id="out"><img id="outImg" alt="Pratinjau hasil"><canvas id="outCv" hidden></canvas><video id="outVid" playsinline loop muted hidden></video><div class="busy" id="busy" hidden><span id="busyTxt">Menyiapkan…</span><div class="prog"><i id="progBar"></i></div></div></div>
-  <p class="vnote" id="vnote" hidden></p>
-  <div><p class="lbl">Pilih tampilan</p><div class="fmts" id="fmts" role="radiogroup">
-    <button class="fmt" type="button" role="radio" data-v="strip" aria-checked="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="2.5" width="8" height="19" rx="1"/><path d="M9.5 5h5v3.5h-5zM9.5 10.2h5v3.5h-5zM9.5 15.4h5v3.5h-5z"/></svg></span><span><b>Strip saja</b><small>Bagus untuk dicetak</small></span><span class="rd"></span></button>
-    <button class="fmt" type="button" role="radio" data-v="kota" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3.5h6v10H9zM10 13.5c-1 1.5-1.5 3-1 5 .4 1.6 1.8 2.5 3.4 2.5H14c1.8 0 3-1.4 3-3.2v-3.3"/></svg></span><span><b>Dipegang tangan</b><small>Untuk Story WA, IG, FB</small></span><span class="rd"></span></button>
-    <button class="fmt" type="button" role="radio" data-v="latar" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l5 7h-2.5l4 5.5h-3l3.5 5H5l3.5-5h-3l4-5.5H7z"/></svg></span><span><b>Latar Natal</b><small>Untuk Story WA, IG, FB</small></span><span class="rd"></span></button>
-  </div></div>
-  <details class="more"><summary>Atur lainnya</summary>
-  <div id="bgBox" hidden><p class="lbl">Gambar latar</p><div class="bgs" id="bgs"></div></div>
-  <div><p class="lbl">Jumlah strip</p><div class="seg" id="dbl"><button type="button" data-v="1" aria-pressed="true">1 strip</button><button type="button" data-v="2" aria-pressed="false">2 strip</button></div></div>
-  </details>
+  <div class="savetop"><button class="link" id="backEdit" type="button">‹ Kembali hias</button>
+    <div class="seg sm" id="kind"><button type="button" data-v="foto" aria-pressed="true">Foto</button><button type="button" data-v="video" aria-pressed="false">Bergerak</button></div></div>
+  <div class="savegrid">
+    <div class="out" id="out"><img id="outImg" alt="Pratinjau hasil"><canvas id="outCv" hidden></canvas><video id="outVid" playsinline loop muted hidden></video><div class="busy" id="busy" hidden><span id="busyTxt">Menyiapkan…</span><div class="prog"><i id="progBar"></i></div></div><p class="vnote" id="vnote" hidden></p></div>
+    <div class="side">
+      <p class="lbl">Tampilan</p>
+      <div class="fmts" id="fmts" role="radiogroup">
+        <button class="fmt" type="button" role="radio" data-v="strip" aria-checked="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="2.5" width="8" height="19" rx="1"/><path d="M9.5 5h5v3.5h-5zM9.5 10.2h5v3.5h-5zM9.5 15.4h5v3.5h-5z"/></svg></span><b>Strip saja</b></button>
+        <button class="fmt" type="button" role="radio" data-v="kota" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3.5h6v10H9zM10 13.5c-1 1.5-1.5 3-1 5 .4 1.6 1.8 2.5 3.4 2.5H14c1.8 0 3-1.4 3-3.2v-3.3"/></svg></span><b>Dipegang</b></button>
+        <button class="fmt" type="button" role="radio" data-v="latar" aria-checked="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l5 7h-2.5l4 5.5h-3l3.5 5H5l3.5-5h-3l4-5.5H7z"/></svg></span><b>Latar Natal</b></button>
+      </div>
+      <p class="lbl">Jumlah strip</p>
+      <div class="seg sm" id="dbl"><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="2" aria-pressed="false">2</button></div>
+      <div id="bgBox" hidden><p class="lbl">Ganti latar</p><div class="bgs" id="bgs"></div></div>
+    </div>
+  </div>
   <div class="bar"><div><button class="btn" id="dl" type="button">Simpan</button><button class="btn pri" id="share" type="button">Kirim / Bagikan</button></div></div>
 </section>
 </div>
@@ -179,7 +203,7 @@ const cache={};const ldc=f=>cache[f]||(cache[f]=ld(f));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 function seg(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cb(b.dataset.v)})}
-function show(id){['sStart','sCam','sEdit','sSave'].forEach(s=>$(s).hidden=s!==id);const st={sStart:1,sCam:1,sEdit:2,sSave:3}[id];
+function show(id){['sStart','sCam','sEdit','sSave'].forEach(s=>$(s).hidden=s!==id);document.body.classList.toggle('compact',id==='sSave');const st={sStart:1,sCam:1,sEdit:2,sSave:3}[id];
   [...$('steps').children].forEach(li=>{const n=+li.dataset.s;li.className=n===st?'on':n<st?'done':''});window.scrollTo(0,0)}
 
 /* ============ ambil foto ============ */
