@@ -46,7 +46,8 @@ section[hidden]{display:none}
 .btn svg{width:20px;height:20px;flex:none}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hero{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,#2a1a0a,#0f0a05);height:min(calc(100svh - 390px),46svh,420px);min-height:200px;display:grid;place-items:center;position:relative}
-.hero canvas{position:absolute;top:5%;left:50%;height:90%;width:auto;transform:translateX(-50%) rotate(-4deg);filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.herotag{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);border:1px solid var(--line);color:var(--gold);font:600 12px/1 var(--ui);padding:6px 10px;border-radius:999px;letter-spacing:.04em}
+.hero canvas{transition:opacity .28s;position:absolute;top:5%;left:50%;height:90%;width:auto;transform:translateX(-50%) rotate(-4deg);filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
 .note{font-size:13px;color:var(--dim);text-align:center;margin:0}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,8,5,0),var(--bg) 30%)}
 .bar>div{max-width:488px;margin:0 auto;display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
@@ -223,7 +224,7 @@ body.edit #sEdit{min-height:0;gap:10px;padding-bottom:84px}
 </header>
 
 <section id="sStart">
-  <div class="hero"><canvas id="heroCv" width="300" height="900" aria-hidden="true"></canvas></div>
+  <div class="hero"><canvas id="heroCv" width="300" height="900" aria-hidden="true"></canvas><span class="herotag">Contoh hasil</span></div>
   <div><p class="lbl">Mau berapa foto?</p>
     <div class="seg cntc" id="cnt"><button type="button" data-v="2" aria-pressed="false"><svg class="mini" viewBox="0 0 22 56" aria-hidden="true"><rect x=".75" y=".75" width="20.5" height="54.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="7.0" width="15" height="19.5" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="28.5" width="15" height="19.5" rx="1" fill="currentColor" opacity=".55"/></svg><span>2 foto</span></button><button type="button" data-v="3" aria-pressed="false"><svg class="mini" viewBox="0 0 22 56" aria-hidden="true"><rect x=".75" y=".75" width="20.5" height="54.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="7.0" width="15" height="12.3" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="21.3" width="15" height="12.3" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="35.7" width="15" height="12.3" rx="1" fill="currentColor" opacity=".55"/></svg><span>3 foto</span></button><button type="button" data-v="4" aria-pressed="true"><svg class="mini" viewBox="0 0 22 56" aria-hidden="true"><rect x=".75" y=".75" width="20.5" height="54.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="7.0" width="15" height="8.8" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="17.8" width="15" height="8.8" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="28.5" width="15" height="8.8" rx="1" fill="currentColor" opacity=".55"/><rect x="3.5" y="39.2" width="15" height="8.8" rx="1" fill="currentColor" opacity=".55"/></svg><span>4 foto</span></button></div></div>
   <p class="note">Kamu difoto satu per satu. Tiap foto ada hitungan 3, 2, 1.</p>
@@ -1062,8 +1063,14 @@ $('share').onclick=async()=>{if(!outBlob)return;const f=new File([outBlob],outNa
   else{toast('HP ini tidak bisa langsung kirim. Disimpan dulu ya, lalu kirim dari Galeri.');$('dl').click()}};
 
 /* hero: contoh strip di layar awal */
-async function drawHero(){await fontsReady();const keep=theme;theme='terang';const s=drawStrip(false,[]);theme=keep;const h=$('heroCv');h.width=300;h.height=Math.round(300*s.height/s.width);h.getContext('2d').drawImage(s,0,0,h.width,h.height)}
+/* contoh hasil di layar awal: foto contoh + ganti-ganti bingkai, biar orang punya gambaran */
+const HERO_T=['terang','merah','film','salju','kado','digicam','ceria','retro'].filter(t=>TPL[t]);let heroI=0,heroImgs=null,heroBusy=false;
+async function heroPhotos(){if(heroImgs)return heroImgs;const r=await Promise.all([1,2,3,4].map(i=>ld('demo/d'+i+'.jpg')));if(r.every(Boolean))heroImgs=r;return r}
+async function drawHero(){if(heroBusy)return;heroBusy=true;try{await fontsReady();const ph=await heroPhotos();const keep=theme;theme=HERO_T[heroI%HERO_T.length];
+  let s;try{const L=layout();const imgs=ph.every(Boolean)?[...Array(N)].map((_,i)=>cropTo(ph[i%ph.length],PW,L.ph,-1)):[];s=drawStrip(false,imgs)}finally{theme=keep}
+  const h=$('heroCv');h.width=300;h.height=Math.round(300*s.height/s.width);h.getContext('2d').drawImage(s,0,0,h.width,h.height)}catch(e){console.warn(e)}heroBusy=false}
 drawHero();
+setInterval(()=>{if($('sStart').hidden||document.hidden)return;const h=$('heroCv');h.style.opacity=0;setTimeout(async()=>{heroI++;await drawHero();h.style.opacity=1},280)},2800);
 show('sStart');
 window.__pb={get adj(){return adj},get aSel(){return aSel},get rects(){return base&&base.rects},async setMedia(imgs,clipSets){N=imgs.length;shots=imgs.map(im=>crop(im,im.naturalWidth||im.width,im.naturalHeight||im.height,false,im.naturalWidth||im.width,im.naturalHeight||im.height));clips=clipSets||Array(N).fill(null);await openEditor()},setTheme(t){theme=t},setFmt(f,d){fmt=f;dbl=d},setN(n){N=n},async stripPNG(th){theme=th;fx=TPL[th].fx||'asli';fxCache.clear();slotCache.clear();clipCache.clear();await fontsReady();return withEmos(drawStrip()).toDataURL('image/jpeg',.85)},get emos(){return emos},composeFinal,get outBlob(){return outBlob},set fmtV(v){fmt=v},refresh};
 }
