@@ -40,11 +40,11 @@ h1{font:600 22px/1.15 "Cormorant Garamond",Georgia,serif;margin:2px 0 6px}
 .note{position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,.75);color:var(--gold);font-size:12px;font-weight:600;text-align:center;padding:4px}
 .note:empty{display:none}
 .btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;flex:none}
-.btn{appearance:none;border:2px solid var(--gold);background:transparent;color:var(--gold);font:700 clamp(13px,3.9vw,15px)/1.1 "Inter",system-ui,sans-serif;min-height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:4px 2px;min-width:0}
+.btn{appearance:none;border:2px solid var(--gold);background:transparent;color:var(--gold);font:700 14px/1.1 "Inter",system-ui,sans-serif;min-height:54px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:4px 2px;min-width:0}
 .btn.pri{background:linear-gradient(#efcc86,#b98d40);color:#1a1006;border-color:transparent}
-.btn svg{width:18px;height:18px;flex:none}
+.btn svg{width:20px;height:20px;flex:none}
 .btn:disabled{opacity:.55}
-@media (max-width:380px){.btn svg{width:15px;height:15px}.btn{gap:3px;font-size:13px}}
+}
 .btn:focus-visible,.pv:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .help{flex:none;margin:0;text-align:center;font-size:13px;color:var(--dim)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:#f7eedb;color:#1a1006;padding:14px 20px;border-radius:14px;font-size:17px;font-weight:600;max-width:min(92vw,400px);text-align:center;opacity:0;pointer-events:none;transition:.3s;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.5)}
