@@ -1001,9 +1001,12 @@ $('qrClose').onclick=()=>{$('qrm').hidden=true};
 $('qrm').onclick=e=>{if(e.target.id==='qrm')$('qrm').hidden=true};
 if(!CLD.cloud||!CLD.preset){$('qrb').hidden=true;$('qrb').parentElement.classList.remove('three')}
 window.__pbCLD=CLD;
-$('dl').onclick=()=>{if(!outBlob)return;const u=URL.createObjectURL(outBlob),a=document.createElement('a');a.href=u;a.download=outName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);toast('Sudah tersimpan di HP. Cek Galeri atau folder Unduhan.')};
-$('share').onclick=async()=>{if(!outBlob)return;const f=new File([outBlob],outName,{type:outBlob.type});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Merry Christmas ✨ #KamuAdalahTerangDunia'})}catch(e){if(e&&e.name!=='AbortError')toast('Gagal kirim. Ketuk Simpan, lalu kirim dari Galeri.')}}
+$('dl').onclick=()=>{if(!outBlob)return;const cp=copyCap();const u=URL.createObjectURL(outBlob),a=document.createElement('a');a.href=u;a.download=outName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);cp.then(ok=>toast(ok?'Sudah tersimpan di HP. Hashtag juga sudah disalin, tinggal tempel di caption.':'Sudah tersimpan di HP. Cek Galeri atau folder Unduhan.'))};
+const TAGS='#KamuAdalahTerangDunia #IbadahPranatal2026 #GesbaVictoryWulurmaatus',CAPTION='Merry Christmas ✨\n\n'+TAGS;
+/* caption + hashtag ikut disalin, supaya tinggal tempel di IG/FB/TikTok (aplikasi itu sering membuang teks bawaan) */
+function copyCap(){try{const p=navigator.clipboard&&navigator.clipboard.writeText(CAPTION);return p?p.then(()=>1,()=>0):Promise.resolve(0)}catch(e){return Promise.resolve(0)}}
+$('share').onclick=async()=>{if(!outBlob)return;const f=new File([outBlob],outName,{type:outBlob.type});const cp=copyCap();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:CAPTION});if(await cp)toast('Hashtag sudah disalin. Kalau belum muncul, tempel di caption.')}catch(e){if(e&&e.name!=='AbortError')toast('Gagal kirim. Ketuk Simpan, lalu kirim dari Galeri.')}}
   else{toast('HP ini tidak bisa langsung kirim. Disimpan dulu ya, lalu kirim dari Galeri.');$('dl').click()}};
 
 /* hero: contoh strip di layar awal */

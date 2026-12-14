@@ -82,7 +82,7 @@ h1{font:600 22px/1.15 "Cormorant Garamond",Georgia,serif;margin:2px 0 6px}
   <a class="pv" href="https://gesba-victory-wulurmaatus.github.io/"><img src="undangan-thumb.jpg" alt="Tampilan undangan digital"><span class="tap">Ketuk untuk buka</span><span class="note" data-note></span></a>
   <div class="btns">
     <button class="btn" type="button" data-copy="https://gesba-victory-wulurmaatus.github.io/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Salin</button>
-    <button class="btn pri" type="button" data-link="https://gesba-victory-wulurmaatus.github.io/" data-text="Undangan Ibadah Perayaan Pra-Natal GESBA “Victory” Wulurmaatus. Minggu, 20 Desember 2026 · 15.00 WITA. Buka undangannya di sini:"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Kirim</button>
+    <button class="btn pri" type="button" data-link="https://gesba-victory-wulurmaatus.github.io/" data-text="Undangan Ibadah Perayaan Pra-Natal GESBA “Victory” Wulurmaatus. Minggu, 20 Desember 2026 · 15.00 WITA.&#10;&#10;#KamuAdalahTerangDunia #IbadahPranatal2026 #GesbaVictoryWulurmaatus&#10;&#10;Buka undangannya di sini:"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Kirim</button>
   </div>
 </section>
 <section class="card" aria-labelledby="t3">
@@ -98,7 +98,7 @@ h1{font:600 22px/1.15 "Cormorant Garamond",Georgia,serif;margin:2px 0 6px}
   <a class="pv" href="https://gesba-victory-wulurmaatus.github.io/photobooth/"><img src="photobooth-thumb.jpg" alt="Contoh photostrip Natal"><span class="tap">Ketuk untuk foto</span><span class="note" data-note></span></a>
   <div class="btns">
     <button class="btn" type="button" data-copy="https://gesba-victory-wulurmaatus.github.io/photobooth/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Salin</button>
-    <button class="btn pri" type="button" data-link="https://gesba-victory-wulurmaatus.github.io/photobooth/" data-text="Coba Photobooth Natal Pra-Natal GESBA Victory, fotomu jadi photostrip Natal langsung dari HP:"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Kirim</button>
+    <button class="btn pri" type="button" data-link="https://gesba-victory-wulurmaatus.github.io/photobooth/" data-text="Coba Photobooth Natal Pra-Natal GESBA Victory, fotomu jadi photostrip Natal langsung dari HP.&#10;&#10;#KamuAdalahTerangDunia #IbadahPranatal2026 #GesbaVictoryWulurmaatus&#10;&#10;Buka di sini:"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Kirim</button>
   </div>
 </section>
 </div>
@@ -130,7 +130,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(b.dataset.share){const url=b.dataset.share;
     if(!blobs[url]){b.disabled=true;try{await getBlob(url,b);note(b).textContent='Sudah siap. Ketuk Kirim sekali lagi.';toast('Sudah siap. Ketuk Kirim sekali lagi.')}catch(err){toast('Gagal memuat. Coba lagi ya.')}finally{b.disabled=false}return}
     const f=new File([blobs[url]],b.dataset.name,{type:b.dataset.type});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Ibadah Perayaan Pra-Natal GESBA “Victory” Wulurmaatus · Minggu, 20 Desember 2026 · 15.00 WITA'});note(b).textContent=''}catch(err){if(err&&err.name!=='AbortError')toast('Gagal mengirim. Ketuk Simpan, lalu kirim dari Galeri.')}}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Ibadah Perayaan Pra-Natal GESBA “Victory” Wulurmaatus · Minggu, 20 Desember 2026 · 15.00 WITA\n\n#KamuAdalahTerangDunia #IbadahPranatal2026 #GesbaVictoryWulurmaatus'});note(b).textContent=''}catch(err){if(err&&err.name!=='AbortError')toast('Gagal mengirim. Ketuk Simpan, lalu kirim dari Galeri.')}}
     else{saveBlob(blobs[url],b.dataset.name);toast('HP ini tidak bisa kirim langsung. File sudah disimpan, kirim dari Galeri ya.')}return}
   if(b.dataset.copy){const t=b.dataset.copy;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(err){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove()}
     toast(ok?'Link sudah disalin. Tempel di WhatsApp ya.':'Gagal menyalin. Tekan lama tulisan link lalu pilih Salin.');if(!ok)note(b).textContent=t;return}
