@@ -364,7 +364,7 @@ $('shoot').onclick=async()=>{if(busy)return;const retake=!!shots[cur]||shots.fil
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   await wait(450);rec=false;$('cam').classList.remove('on');for(let k=0;k<40&&inflight>0;k++)await wait(25);frames.sort((x,y)=>x.t-y.t);clips[idx]=frames;
   const empty=shots.findIndex(s=>!s);if(empty>=0)cur=empty;busy=false;$('shoot').disabled=false;sync();
-  if(empty<0&&!retake){$('msg').textContent='Semua foto selesai! Lanjut ke hias…';await wait(900);if(shots.every(Boolean)&&!$('sCam').hidden){stopCam();openEditor()}}};
+  if(empty<0&&!retake){$('msg').textContent='Semua foto selesai! Lanjut ke hias…';await wait(450);if(shots.every(Boolean)&&!$('sCam').hidden){stopCam();openEditor()}}};
 $('next').onclick=()=>{if(shots.filter(Boolean).length<N)return;stopCam();openEditor()};
 $('useUp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const fs=[...(e.target.files||[])].slice(0,N);e.target.value='';if(!fs.length)return;
@@ -737,7 +737,8 @@ $('themes').innerHTML=THEMES.map(([v,n,bg])=>`<button type="button" class="opt" 
 function paintFx(){const src=shots[0];$('fx').innerHTML=FXS.map(([v,n])=>`<button type="button" class="opt" data-v="${v}" aria-pressed="${v===fx}"><span class="sw" data-fx="${v}"></span>${n}</button>`).join('');
   if(!src)return;const keep=fx;const small=crop(src,src.width,src.height,false,150,200);
   $('fx').querySelectorAll('.sw').forEach(s=>{fx=s.dataset.fx;s.style.backgroundImage=`url(${fxOf(small,0).toDataURL('image/jpeg',.7)})`});fx=keep}
-function pick(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));cb(b.dataset.v)})}
+/* pilihan langsung menyala dulu, gambar diproses sesudahnya; ketukan beruntun hanya memproses yang terakhir */
+function pick(id,cb){let tk=0;$(id).addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;[...$(id).children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const my=++tk;requestAnimationFrame(()=>setTimeout(()=>{if(my===tk)cb(b.dataset.v)},0))})}
 pick('themes',async v=>{theme=v;fx=TPL[v].fx||'asli';[...$('fx').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===fx?'true':'false'));const b=$('fx').querySelector(`[data-v="${fx}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'center'});await rebuild()});
 pick('fx',async v=>{fx=v;await rebuild()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(!b)return;[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));['tpl','fx','st'].forEach(k=>$('p_'+k).hidden=k!==b.dataset.t);edTab=b.dataset.t;syncTools();render()});
@@ -752,7 +753,7 @@ $('emos').addEventListener('click',async e=>{const b=e.target.closest('.emo');if
 let hist=[],hi=0;const snap=()=>({e:emos.map(m=>({...m})),a:adj.map(x=>x&&{...x}),s:shots.slice(),c:clips.slice()});
 function commit(){hist=hist.slice(0,hi+1);hist.push(snap());if(hist.length>60)hist.shift();hi=hist.length-1;syncTools()}
 function goHist(d){const n=hi+d;if(n<0||n>=hist.length)return;hi=n;const h=hist[hi],oa=shots.map((_,i)=>adjKey(i)).join();emos=h.e.map(m=>({...m}));adj=h.a.map(x=>x&&{...x});if(sel>=emos.length)sel=-1;
-  let ord=false;if(h.s&&h.s.some((x,i)=>x!==shots[i])){shots=h.s.slice();clips=h.c.slice();ord=true;fxCache.clear();slotCache.clear();clipCache.clear()}syncSel();
+  let ord=false;if(h.s&&h.s.some((x,i)=>x!==shots[i])){shots=h.s.slice();clips=h.c.slice();ord=true;fxCache.clear();slotCache.clear();clipCache.clear(),clipGen++}syncSel();
   if(ord||shots.map((_,i)=>adjKey(i)).join()!==oa){base=drawStrip()}syncPctl();render()}
 function syncTools(){$('tUndo').disabled=hi<=0;$('tRedo').disabled=hi>=hist.length-1;$('tDel').disabled=sel<0;$('tReset').disabled=!emos.length&&!adj.some(x=>x&&(x.z!==1||x.px!==.5||x.py!==.3))}
 const deg=r=>Math.round(((r*180/Math.PI+540)%360)-180);
@@ -786,7 +787,7 @@ function renderSwap(){if(!swap||!base)return;const R=base.rects;cv.width=W;cv.he
   const im=slotImg(swap.from,fh),gw=fw*.72,gh=fh*.72;cg.save();cg.translate(swap.p.x,swap.p.y);cg.rotate(-.05);cg.shadowColor='rgba(0,0,0,.6)';cg.shadowBlur=30;cg.shadowOffsetY=12;cg.fillStyle='#fff';cg.fillRect(-gw/2-8,-gh/2-8,gw+16,gh+16);cg.shadowBlur=0;cg.drawImage(im,-gw/2,-gh/2,gw,gh);cg.restore()}
 function swapEnd(){const s=swap;swap=null;if(!s)return;const i=s.from,j=s.to;
   if(j>=0&&j!==i&&shots[i]&&shots[j]){[shots[i],shots[j]]=[shots[j],shots[i]];[clips[i],clips[j]]=[clips[j],clips[i]];const ai=adj[i],aj=adj[j];adj[i]=aj||null;adj[j]=ai||null;
-    fxCache.clear();slotCache.clear();clipCache.clear();aSel=j;base=drawStrip();commit();syncPctl();render();toast('Foto '+(i+1)+' dan '+(j+1)+' sudah ditukar.')}
+    fxCache.clear();slotCache.clear();clipCache.clear(),clipGen++;aSel=j;base=drawStrip();commit();syncPctl();render();toast('Foto '+(i+1)+' dan '+(j+1)+' sudah ditukar.')}
   else{render()}}
 function adjDown(p){if(pts.size===1){const i=slotAt(p);aSel=i;syncPctl();render();adjDrag=i>=0?{i,x:p.x,y:p.y,x0:p.x,y0:p.y,live:false}:null;adjMoved=false;
     clearTimeout(lpT);if(i>=0&&N>1)lpT=setTimeout(()=>{if(adjDrag&&!adjDrag.live&&pts.size===1)swapStart(adjDrag.i,[...pts.values()][0])},450);return}
@@ -828,7 +829,7 @@ $('pv').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const
   else if(drag&&sel>=0){emos[sel].x=p.x-drag.dx;emos[sel].y=p.y-drag.dy;moved=true;render()}});
 ['pointerup','pointercancel'].forEach(ev=>$('pv').addEventListener(ev,e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(ev==='pointercancel'&&swap){swap.to=-1}if(pts.size<2)pinch=null;if(gest==='foto'){adjUp();if(!pts.size)gest=null;return}if(!pts.size){gest=null;drag=null;if(moved){moved=false;commit()}}}));
 async function rebuild(){await fontsReady();base=drawStrip();render()}
-async function openEditor(){preloadStk();setTimeout(()=>{['bg/'+bgSel.latar+'.webp','bg/hand.webp','bg/thumb.webp','bg/'+bgSel.kota+'.webp'].forEach(u=>ldc(u))},300);emos=[];sel=-1;adj=[];aSel=-1;hist=[snap()];hi=0;syncSel();fxCache.clear();slotCache.clear();clipCache.clear();await rebuild();paintFx();show('sEdit');setTimeout(()=>{try{if(sessionStorage.getItem('pb-tip'))return;sessionStorage.setItem('pb-tip','1')}catch(e){}toast('Tips: geser atau cubit 2 jari di foto untuk mengatur posisi & zoom.')},700)}
+async function openEditor(){preloadStk();setTimeout(()=>{['bg/'+bgSel.latar+'.webp','bg/hand.webp','bg/thumb.webp','bg/'+bgSel.kota+'.webp'].forEach(u=>ldc(u))},300);emos=[];sel=-1;adj=[];aSel=-1;hist=[snap()];hi=0;syncSel();fxCache.clear();slotCache.clear();clipCache.clear(),clipGen++;await rebuild();paintFx();show('sEdit');setTimeout(()=>{try{if(sessionStorage.getItem('pb-tip'))return;sessionStorage.setItem('pb-tip','1')}catch(e){}toast('Tips: geser atau cubit 2 jari di foto untuk mengatur posisi & zoom.')},700)}
 $('again').onclick=()=>{if(!confirm('Ulangi dari awal? Foto yang sekarang akan hilang.'))return;shots=[];clips=[];show('sStart')};
 $('backEdit').onclick=()=>{vidJob++;ver++;stopLive();setBusy(null);try{$('outVid').pause()}catch(e){}show('sEdit')};
 $('toSave').onclick=()=>{setTimeout(syncSt,0);sel=-1;aSel=-1;syncSel();syncPctl();render();show('sSave');paintBgs();refresh()};
@@ -838,6 +839,16 @@ let grainC=null;function grainTile(){if(!grainC){grainC=document.createElement('
     for(let i=0;i<d.data.length;i+=4){const v=Math.random()<.5?0:255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=Math.random()*7}gg.putImageData(d,0,0)}return grainC}
 function avgColor(img){const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.drawImage(img,0,0,1,1);const d=g.getImageData(0,0,1,1).data;return[d[0],d[1],d[2]]}
 /* kertas foto: sudut, cahaya, kilap, tint lingkungan */
+/* lapisan kertas (tint, cahaya, kilap) dibuat sekali per ukuran, lalu dipakai ulang tiap frame video */
+const paperC=new Map();function paperLayers(w,h,S){const k=w+'x'+h+'|'+S.tint.join(',')+'|'+S.mix+'|'+(S.night?1:0);if(paperC.has(k))return paperC.get(k);
+  const M=document.createElement('canvas');M.width=w;M.height=h;const m=M.getContext('2d');m.fillStyle=`rgb(${S.tint.map(v=>Math.round(255-(255-v)*S.mix)).join(',')})`;m.fillRect(0,0,w,h);m.globalCompositeOperation='multiply';
+  const lg=m.createLinearGradient(0,0,w*.6,h);lg.addColorStop(0,'#fff');lg.addColorStop(.55,S.night?'#e8dccb':'#f4f0ea');lg.addColorStop(1,S.night?'#a39380':'#d6d0c8');m.fillStyle=lg;m.fillRect(0,0,w,h);
+  const sg=m.createLinearGradient(0,0,w,0);sg.addColorStop(0,'#d8d8d8');sg.addColorStop(.12,'#fff');sg.addColorStop(.88,'#fff');sg.addColorStop(1,'#cfcfcf');m.fillStyle=sg;m.fillRect(0,0,w,h);
+  const G=document.createElement('canvas');G.width=w;G.height=h;const gg=G.getContext('2d');const gl=gg.createLinearGradient(0,h*.15,w,h*.38);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,`rgba(255,250,235,${S.night?.15:.11})`);gl.addColorStop(1,'rgba(255,255,255,0)');gg.fillStyle=gl;gg.fillRect(0,0,w,h);
+  const L={M,G};if(paperC.size>4)paperC.delete(paperC.keys().next().value);paperC.set(k,L);return L}
+function paperizeFast(s,S,out){const w=s.width,h=s.height,c=out;if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;const g=c.getContext('2d'),r=w*.012,L=paperLayers(w,h,S);
+  g.save();g.clearRect(0,0,w,h);rrect(g,0,0,w,h,r);g.clip();g.drawImage(s,0,0);g.globalCompositeOperation='multiply';g.drawImage(L.M,0,0);g.globalCompositeOperation='screen';g.drawImage(L.G,0,0);
+  g.globalCompositeOperation='source-over';g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=Math.max(1.5,w*.003);rrect(g,1,1,w-2,h-2,r);g.stroke();g.restore();return c}
 function paperize(s,S,out){const w=s.width,h=s.height,c=out||document.createElement('canvas');if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;const g=c.getContext('2d'),r=w*.012;
   g.save();g.clearRect(0,0,w,h);rrect(g,0,0,w,h,r);g.clip();g.drawImage(s,0,0);
   g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${S.tint.map(v=>Math.round(255-(255-v)*S.mix)).join(',')})`;g.fillRect(0,0,w,h);
@@ -926,7 +937,7 @@ function drawCountdown(g,SC){const lab=cdLabel();if(!lab)return;
   if(g.letterSpacing!==undefined)g.letterSpacing='0px';
   const big=lab.length>4?74:104;g.fillStyle='#1d1307';g.font=`700 ${big}px "Cormorant Garamond",Georgia,serif`;g.fillText(lab,0,-h/2+(lab.length>4?122:134));
   g.fillStyle='#5b4a33';g.font=`600 19px ${UIF}`;g.fillText('Minggu, 20 Des · 15.00 WITA',0,-h/2+172);g.restore()}
-function drawScene(g,SC,strip,tmp){g.drawImage(SC.bgL,0,0);const p=paperize(strip,SC.S,tmp);
+function drawScene(g,SC,strip,tmp,fast){g.drawImage(SC.bgL,0,0);const p=fast?paperizeFast(strip,SC.S,tmp):paperize(strip,SC.S,tmp);
   SC.P.forEach(q=>{g.save();g.translate(q.x,q.y);g.rotate(q.rot);g.imageSmoothingQuality='high';g.drawImage(p,q.ox,q.oy,q.w,q.h);g.restore()});g.drawImage(SC.fgL,0,0);if(cdOn)drawCountdown(g,SC)}
 async function composeFinal(fm){
   const raw=withEmos(base);
@@ -1005,9 +1016,9 @@ function freezeOut(){const o=$('outCv'),v=$('outVid'),im=$('outImg');let src=nul
   if(!v.hidden&&v.videoWidth){src=v;w=v.videoWidth;h=v.videoHeight}else if(!im.hidden&&im.naturalWidth){src=im;w=im.naturalWidth;h=im.naturalHeight}
   if(src){const W2=540,H2=Math.round(540*h/w);if(o.width!==W2||o.height!==H2){o.width=W2;o.height=H2}o.getContext('2d').drawImage(src,0,0,W2,H2)}
   if(src){o.hidden=false;v.hidden=true;im.hidden=true}try{v.pause()}catch(e){}}
-async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);stopLive(false);freezeOut();
+async function refresh(){const my=++ver;rendering=true;clearTimeout(pfT);vidJob++;outBlob=null;setActions(false);stopLive(false);freezeOut();
   if(kind==='video'&&!canRec){toast('HP ini belum bisa membuat foto bergerak. Pakai Foto biasa ya.');$('kind').children[0].click();return}
-  if(kind==='video'){try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);stopLive();toast('Foto bergerak gagal dibuat di HP ini. Pakai Foto biasa ya.')}}return}
+  if(kind==='video'){rendering=false;try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);stopLive();toast('Foto bergerak gagal dibuat di HP ini. Pakai Foto biasa ya.')}}return}
   setBusy('Menyiapkan pratinjau…',5);try{thumbs(null,null,1)}catch(e){}
   const o=await withLoad(composeFinal(kind==='video'&&fmt==='strip'?'strip':fmt),'Menyusun foto…',5,70);if(my!==ver)return;
   /* pratinjau langsung tampil; file HD disiapkan di belakang */
@@ -1015,7 +1026,7 @@ async function refresh(){const my=++ver;vidJob++;outBlob=null;setActions(false);
   if(kind==='foto'){setBusy(null);setActions(false,80,'Menyiapkan file HD…');await new Promise(r=>setTimeout(r,40));if(my!==ver)return;
     sharpen(o,.45);setActions(false,90,'Menyiapkan file HD…');await new Promise(r=>setTimeout(r,0));if(my!==ver)return;
     const pb=await new Promise(r=>o.toBlob(r,'image/jpeg',.95));if(my!==ver)return;outBlob=pb;outName='Photobooth Merry Christmas GESBA Victory.jpg';setActions(true);
-    setTimeout(()=>{if(my===ver)thumbs(fmt,o)},60);return}
+    setTimeout(()=>{if(my===ver)thumbs(fmt,o)},60);rendering=false;pfT=setTimeout(prefetchClips,2500);return}
   try{await makeVideo(my)}catch(e){console.error(e);if(my===ver){setBusy(null);toast('Foto bergerak gagal dibuat di HP ini. Pakai Foto biasa ya.')}}}
 
 /* ---- video strip: foto bergerak di dalam strip ---- */
@@ -1060,6 +1071,20 @@ async function encodeOffline(c,frame,DUR,alive,prog){
     await ae.flush();ae.close();if(err)throw err}
   muxer.finalize();return new Blob([target.buffer],{type:'video/mp4'})}
 const clipCache=new Map();
+/* klip foto bergerak didekode sekali (bisa dimulai diam-diam lebih awal), dipakai ulang */
+let clipJob=null,clipGen=0,rendering=false,pfT=0;
+function getClips(ck,sW,sH,onp){if(clipCache.has(ck))return Promise.resolve(clipCache.get(ck));if(clipJob&&clipJob.ck===ck){clipJob.onp=onp;return clipJob.p}
+  const job={ck,onp,gen:clipGen};job.p=(async()=>{let F;F=[];for(let i=0;i<N;i++){const arr=[];if(clips[i]&&clips[i].length){const t0=clips[i][0].t;
+      /* didekode paralel per 6 frame supaya cepat */
+      const one=async f=>{try{const bm=await createImageBitmap(f.b);const pr=placeIn(bm.width,bm.height,sW,sH,i);
+        const cv2=document.createElement('canvas');cv2.width=sW;cv2.height=sH;const x2=cv2.getContext('2d');x2.imageSmoothingQuality='high';x2.drawImage(bm,pr.sx,pr.sy,pr.sw,pr.sh,0,0,sW,sH);bm.close&&bm.close();
+        const out=fx==='asli'?cv2:fxOf(cv2,i);let img=out;try{img=await createImageBitmap(out)}catch(e){}return{c:img,t:(f.t-t0)/1000}}catch(e){return null}};
+      const L0=clips[i],L=L0.length>48?[...Array(48)].map((_,k)=>L0[Math.round(k*(L0.length-1)/47)]):L0;for(let k=0;k<L.length;k+=6){/* proses latar mengalah saat pratinjau sedang dibuat */while(rendering&&!job.onp)await wait(150);const r=await Promise.all(L.slice(k,k+6).map(one));r.forEach(x=>x&&arr.push(x));if(job.gen!==clipGen)return null;job.onp&&job.onp(Math.round((i+Math.min(1,(k+6)/L.length))/N*100))}}
+      F.push(arr);if(job.gen!==clipGen)return null}
+    for(const [k,v] of clipCache){v.forEach(a=>a.forEach(o=>o.c.close&&o.c.close()));clipCache.delete(k)}clipCache.set(ck,F);return F})();clipJob=job;job.p.finally(()=>{if(clipJob===job)clipJob=null});return job.p}
+function clipKeyNow(){const over=drawStrip(true),sW=544,sH=Math.round(544*over.rects[0][3]/over.rects[0][2]);return{ck:fx+'|'+sW+'x'+sH+'|'+shots.map((_,i)=>adjKey(i)).join(';'),sW,sH}}
+function prefetchClips(){try{if(!clips.some(c=>c&&c.length))return;if(navigator.deviceMemory&&navigator.deviceMemory<4)return;const go=()=>{const{ck,sW,sH}=clipKeyNow();getClips(ck,sW,sH,null)};
+  (window.requestIdleCallback||setTimeout)(go,{timeout:1500})}catch(e){}}
 async function makeVideo(my){
   const job=vidJob;const alive=()=>my===ver&&job===vidJob;
   setBusy('Menyiapkan video…',0);
@@ -1069,24 +1094,18 @@ async function makeVideo(my){
   const SC=await withLoad(buildScene(fmt,a),'Menyiapkan video…',0,8);
   const sw=Math.round(Math.min(W,Math.max(...SC.P.map(p=>p.w))*1.1)),sc=sw/W,sh=Math.round(over.height*sc);
   /* frame bergerak per pose: didekode langsung seukuran kotak foto (tajam & hemat memori), sudah diberi filter */
-  /* ukuran tetap (tidak tergantung tampilan) supaya ganti tampilan tidak perlu dekode ulang */const sW=600,sH=Math.round(600*over.rects[0][3]/over.rects[0][2]),ck=fx+'|'+sW+'x'+sH+'|'+shots.map((_,i)=>adjKey(i)).join(';');
-  let F=clipCache.get(ck);if(!F){F=[];for(let i=0;i<N;i++){const arr=[];if(clips[i]&&clips[i].length){const t0=clips[i][0].t;
-      /* didekode paralel per 6 frame supaya cepat */
-      const one=async f=>{try{const bm=await createImageBitmap(f.b);const pr=placeIn(bm.width,bm.height,sW,sH,i);
-        const cv2=document.createElement('canvas');cv2.width=sW;cv2.height=sH;const x2=cv2.getContext('2d');x2.imageSmoothingQuality='high';x2.drawImage(bm,pr.sx,pr.sy,pr.sw,pr.sh,0,0,sW,sH);bm.close&&bm.close();
-        const out=fx==='asli'?cv2:fxOf(cv2,i);let img=out;try{img=await createImageBitmap(out)}catch(e){}return{c:img,t:(f.t-t0)/1000}}catch(e){return null}};
-      const L=clips[i];for(let k=0;k<L.length;k+=6){const r=await Promise.all(L.slice(k,k+6).map(one));r.forEach(x=>x&&arr.push(x));if(!alive())return;setBusy('Menyiapkan foto bergerak…',Math.round((i+(k+6)/L.length)/N*100))}}
-      F.push(arr);if(!alive())return;setBusy('Menyiapkan foto bergerak…',Math.round((i+1)/N*100))}
-    for(const [k,v] of clipCache){v.forEach(a=>a.forEach(o=>o.c.close&&o.c.close()));clipCache.delete(k)}clipCache.set(ck,F)}
+  /* ukuran tetap (tidak tergantung tampilan) supaya ganti tampilan tidak perlu dekode ulang */const sW=544,sH=Math.round(544*over.rects[0][3]/over.rects[0][2]),ck=fx+'|'+sW+'x'+sH+'|'+shots.map((_,i)=>adjKey(i)).join(';');
+  const F=await getClips(ck,sW,sH,p=>{if(alive())setBusy('Menyiapkan foto bergerak…',p)});if(!F||!alive())return;
   const live=document.createElement('canvas');live.width=sw;live.height=sh;const lg=live.getContext('2d');const tmp=document.createElement('canvas');
+  /* bingkai + stiker digabung sekali (bukan tiap frame) */const ovE=document.createElement('canvas');ovE.width=sw;ovE.height=sh;{const og=ovE.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(over,0,0,sw,sh);og.drawImage(emo,0,0,sw,sh)}
   const VW=1080,VH=1920,c=document.createElement('canvas');c.width=VW;c.height=VH;const g=c.getContext('2d');
   const longest=Math.max(0,...F.map(f=>f.length?f[f.length-1].t:0));const DUR=longest>0?Math.round(Math.max(6,Math.min(9,longest*4))*2)/2:6;
   function frame(t){lg.fillStyle='#111';lg.fillRect(0,0,sw,sh);lg.imageSmoothingQuality='high';
     over.rects.forEach(([x,y,w,h],i)=>{const fr=F[i];const X=x*sc,Y=y*sc,Wd=w*sc,Hd=h*sc;
       if(fr.length>1)lg.drawImage(clipAt(fr,t),X,Y,Wd,Hd);
       else{const z=1.03+.05*(.5-.5*Math.cos(t/DUR*Math.PI*2+i));drawCover(lg,still[i],X,Y,Wd,Hd,z)}});
-    lg.drawImage(over,0,0,sw,sh);lg.drawImage(emo,0,0,sw,sh);
-    drawScene(g,SC,live,tmp)}
+    lg.drawImage(ovE,0,0);
+    drawScene(g,SC,live,tmp,true)}
   /* pratinjau langsung (tanpa menunggu): animasi digambar real-time, video final dibuat di latar */
   const pv=$('outCv');pv.width=540;pv.height=960;const pg2=pv.getContext('2d');pv.hidden=false;$('outImg').hidden=true;$('outVid').hidden=true;setBusy(null);setActions(false,0);
   const pStart=performance.now();let lastP=0,recMode=false,encMode=false;const live2=()=>{if(!alive()||kind!=='video')return;const now=performance.now();if(now-lastP>60){lastP=now;if(!encMode&&!recMode)frame(((now-pStart)/1000)%DUR);pg2.drawImage(c,0,0,540,960)}liveRaf=requestAnimationFrame(live2)};live2();
@@ -1187,7 +1206,7 @@ fontsReady().then(()=>drawHero());
 drawHero();
 setInterval(()=>{if($('sStart').hidden||document.hidden)return;const h=$('heroCv');h.style.opacity=0;setTimeout(async()=>{heroI++;await drawHero();h.style.opacity=1},280)},2800);
 show('sStart');
-window.__pb={get clips(){return clips},composeFinal,get stripT(){return stripT},get stHi(){return stHi},get shots(){return shots},get adj(){return adj},get aSel(){return aSel},get rects(){return base&&base.rects},async setMedia(imgs,clipSets){N=imgs.length;shots=imgs.map(im=>crop(im,im.naturalWidth||im.width,im.naturalHeight||im.height,false,im.naturalWidth||im.width,im.naturalHeight||im.height));clips=clipSets||Array(N).fill(null);await openEditor()},setTheme(t){theme=t},setFmt(f,d){fmt=f;dbl=d},setN(n){N=n},async stripPNG(th){theme=th;fx=TPL[th].fx||'asli';fxCache.clear();slotCache.clear();clipCache.clear();await fontsReady();return withEmos(drawStrip()).toDataURL('image/jpeg',.85)},get emos(){return emos},composeFinal,get outBlob(){return outBlob},set fmtV(v){fmt=v},refresh};
+window.__pb={get clips(){return clips},composeFinal,get stripT(){return stripT},get stHi(){return stHi},get shots(){return shots},get adj(){return adj},get aSel(){return aSel},get rects(){return base&&base.rects},async setMedia(imgs,clipSets){N=imgs.length;shots=imgs.map(im=>crop(im,im.naturalWidth||im.width,im.naturalHeight||im.height,false,im.naturalWidth||im.width,im.naturalHeight||im.height));clips=clipSets||Array(N).fill(null);await openEditor()},setTheme(t){theme=t},setFmt(f,d){fmt=f;dbl=d},setN(n){N=n},async stripPNG(th){theme=th;fx=TPL[th].fx||'asli';fxCache.clear();slotCache.clear();clipCache.clear(),clipGen++;await fontsReady();return withEmos(drawStrip()).toDataURL('image/jpeg',.85)},get emos(){return emos},composeFinal,get outBlob(){return outBlob},set fmtV(v){fmt=v},refresh};
 }
 </script>
 </body>
