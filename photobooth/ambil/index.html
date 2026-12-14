@@ -14,6 +14,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b0805;--card:#16100a;--line:rgba(217,180,106,.22);--ink:#f5ead2;--gold:#e0bd74;--dim:#a89a82;--ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui)}
 main{min-height:100svh;max-width:520px;margin:0 auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 header{text-align:center}
@@ -29,6 +30,8 @@ header{text-align:center}
 .btn svg{width:22px;height:22px}
 .more{text-align:center;font-size:14px;color:var(--dim);margin:0}
 .more a{color:var(--gold);font-weight:600}
+.wait{text-align:center;color:var(--ink);font-size:16px;line-height:1.5}.wait p{margin:14px 0 0}
+.spin{width:44px;height:44px;margin:0 auto;border:4px solid #3a2a12;border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
 .err{text-align:center;padding:40px 10px;color:var(--ink);font-size:17px;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;transition:.25s;background:#f5ead2;color:#1a1006;font-weight:600;padding:12px 18px;border-radius:12px;max-width:88vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -57,14 +60,18 @@ const [,cloud,type,rest,ext]=m, base='https://res.cloudinary.com/'+cloud+'/'+typ
 const src=base+rest, dl=base+'fl_attachment:Photobooth_Natal_GESBA_Victory/'+rest;
 const isVid=type==='video', name='Photobooth Natal GESBA Victory.'+ext.toLowerCase();
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let el;
-if(isVid){el=document.createElement('video');el.src=src;el.controls=true;el.loop=true;el.muted=false;el.playsInline=true;el.setAttribute('playsinline','');el.preload='auto'}
-else{el=new Image();el.alt='Foto photobooth';el.src=src}
-el.onerror=()=>{$('media').innerHTML='<p class="err">Foto belum bisa dimuat.<br>Cek internet lalu muat ulang halaman ini.</p>'};
-$('media').innerHTML='';$('media').appendChild(el);
-$('dl').href=dl;$('btns').hidden=false;$('tip').hidden=false;
-$('tip').innerHTML=isVid?'Ketuk <b>Download</b> untuk menyimpan video ke HP.'
-  :(ios?'Ketuk <b>Download</b>, atau <b>tekan lama foto</b> lalu pilih <b>Simpan ke Foto</b>.':'Ketuk <b>Download</b> untuk menyimpan foto ke Galeri.');
+let el,tries=0;
+$('btns').hidden=true;
+function wait(){$('media').innerHTML='<div class="wait"><div class="spin"></div><p>Foto sedang dikirim dari photobooth…<br>Tunggu sebentar, jangan ditutup.</p></div>'}
+function fail(){$('media').innerHTML='<p class="err">Foto belum masuk.<br>Pastikan HP yang memotret masih tersambung internet, lalu muat ulang halaman ini.</p>'}
+function ready(){$('media').innerHTML='';$('media').appendChild(el);$('dl').href=dl;$('btns').hidden=false;$('tip').hidden=false}
+function load(){
+  const q=tries?('?r='+tries):'';
+  if(isVid){el=document.createElement('video');el.controls=true;el.loop=true;el.playsInline=true;el.setAttribute('playsinline','');el.preload='auto';el.onloadeddata=ready;el.onerror=retry;el.src=src+q}
+  else{el=new Image();el.alt='Foto photobooth';el.onload=ready;el.onerror=retry;el.src=src+q}
+}
+function retry(){if(++tries>120){fail();return}if(tries===1)wait();setTimeout(load,2500)}
+load();
 $('dl').onclick=()=>toast(isVid?'Video sedang didownload…':'Foto sedang didownload…');
 let file=null;
 $('share').onclick=async()=>{
