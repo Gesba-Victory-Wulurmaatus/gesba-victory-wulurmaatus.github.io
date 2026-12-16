@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:CG;src:url(f/cormorant-garamond-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:CG;src:url(f/cormorant-garamond-latin-400-italic.woff2);font-weight:400;font-style:italic}
+html,body{margin:0}
+#C{position:relative;width:1200px;height:630px;background:url(tpl.png) 0 0/100% 100%;overflow:hidden}
+#box{position:absolute;left:300px;width:600px;top:205px;height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#nm{font-family:CG;font-weight:600;color:#fff3d6;line-height:1.08;text-shadow:0 0 18px rgba(255,205,120,.55),0 3px 14px rgba(0,0,0,.6);text-wrap:balance}
+#sb{font-family:CG;font-style:italic;color:#ecc983;font-size:34px;margin-top:12px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#ln{width:220px;height:1.5px;margin:18px auto 0;background:linear-gradient(90deg,transparent,#e5c27a,transparent)}
+</style></head><body><div id="C"><div id="box"><div id="nm"></div><div id="sb"></div><div id="ln"></div></div></div>
+<script>
+window.setName=async(n)=>{await document.fonts.load('600 60px CG');await document.fonts.load('italic 30px CG');
+ const m=n.match(/^(.*?)\s*\(([^)]*)\)\s*$/),nm=document.getElementById('nm'),sb=document.getElementById('sb');
+ nm.textContent=m?m[1]:n;sb.textContent=m?m[2]:'';sb.style.display=m?'block':'none';
+ let fs=78;nm.style.fontSize=fs+'px';const box=document.getElementById('box');
+ while(fs>34&&(nm.scrollWidth>600||box.scrollHeight>280||nm.getClientRects().length&&nm.offsetHeight>fs*1.08*2.2)){fs-=2;nm.style.fontSize=fs+'px'}
+ return fs}
+</script></body></html>
