@@ -66,6 +66,7 @@ textarea{width:100%;resize:none;min-height:78px;font-size:15px;line-height:1.4;m
   <div class="list">
     <div class="it"><div class="tx"><b>Waktu tahun baru</b><span>Pakai jam tablet, pastikan jamnya benar</span></div><input type="datetime-local" id="fT"></div>
     <div class="it"><div class="tx"><b>Suara detik</b><span>Bunyi di 10 detik terakhir (dari TV)</span></div><div class="sw" id="fSnd"></div></div>
+    <div class="it col"><div style="display:flex;justify-content:space-between"><b>Ukuran di TV</b><span id="zv" style="color:#C9B8FF;font-size:15px"></span></div><span>Kecilkan kalau tampilan di TV kepotong</span><input type="range" id="fZ" min="40" max="120" step="1" style="width:100%;margin-top:12px;padding:0;accent-color:#9C86FF;background:none"></div>
     <div class="it col"><b>Teks setelah jam 00.00</b><textarea id="fV"></textarea></div>
   </div>
 
@@ -97,6 +98,9 @@ const target = () => new Date(C.t).getTime();
 $('#fT').value = C.t; $('#fV').value = C.v; $('#fSnd').classList.toggle('on', C.snd !== '0');
 $('#fT').addEventListener('change', e => { if (e.target.value) { C.t = e.target.value; save(); } });
 $('#fV').addEventListener('input', e => { C.v = e.target.value; save(); });
+const zs = () => $('#zv').textContent = (C.tvz || 100) + '%';
+$('#fZ').value = C.tvz || 100; zs();
+$('#fZ').addEventListener('input', e => { C.tvz = +e.target.value; zs(); save(); });
 $('#fSnd').onclick = () => { C.snd = C.snd === '0' ? '1' : '0'; $('#fSnd').classList.toggle('on', C.snd !== '0'); save(); };
 
 let testMs = null;

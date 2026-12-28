@@ -64,9 +64,12 @@ public class TvService extends Service {
         String name = d != null ? d.getName() : "";
         StringBuilder all = new StringBuilder();
         DisplayManager m = (DisplayManager) c.getSystemService(Context.DISPLAY_SERVICE);
-        if (m != null) for (Display x : m.getDisplays()) all.append(all.length() > 0 ? " | " : "").append(x.getDisplayId()).append(": ").append(x.getName());
+        if (m != null) for (Display x : m.getDisplays()) all.append(all.length() > 0 ? " | " : "").append(x.getDisplayId()).append(": ").append(x.getName()).append(" ").append(sz(x));
         return "{\"available\":" + (d != null) + ",\"showing\":" + showing + ",\"name\":\"" + esc(name) + "\",\"displays\":\"" + esc(all.toString()) + "\",\"err\":\"" + esc(lastErr) + "\"}";
     }
+
+    @SuppressWarnings("deprecation")
+    private static String sz(Display x) { android.graphics.Point p = new android.graphics.Point(); x.getRealSize(p); android.util.DisplayMetrics m = new android.util.DisplayMetrics(); x.getRealMetrics(m); return p.x + "x" + p.y + "@" + m.densityDpi; }
 
     private static String esc(String x) { return x == null ? "" : x.replace("\\", "/").replace("\"", "'").replace("\n", " "); }
 
@@ -86,7 +89,19 @@ public class TvService extends Service {
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(true);
         w.setWebChromeClient(new WebChromeClient());
-        w.loadUrl("file:///android_asset/countdown.html?tv=1");
+        s.setUseWideViewPort(false);
+        s.setLoadWithOverviewMode(false);
+        s.setTextZoom(100);
+        s.setSupportZoom(false);
+        // skala dihitung dari lebar layar TV asli (piksel), supaya halaman 1920 px pas satu layar
+        final int[] lastW = {0};
+        w.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int pw = r - l;
+            if (pw <= 0 || pw == lastW[0]) return;
+            lastW[0] = pw;
+            w.setInitialScale(Math.max(1, Math.round(pw * 100f / 1920f)));
+            w.loadUrl("file:///android_asset/countdown.html?tv=1");
+        });
         return w;
     }
 

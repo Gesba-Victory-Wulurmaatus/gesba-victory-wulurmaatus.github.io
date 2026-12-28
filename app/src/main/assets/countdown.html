@@ -193,7 +193,7 @@ const target = () => new Date(C.t).getTime();
 const yearTxt = () => String(new Date(C.t).getFullYear());
 
 /* skala 1920x1080 ke layar */
-function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#stage').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`; }
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080) * (TV ? (+C.tvz || 100) / 100 : 1); $('#stage').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`; }
 addEventListener('resize', fit); fit();
 
 /* isi teks */
@@ -314,7 +314,7 @@ $('#gear').onclick = () => P.classList.toggle('on');
 // layar TV: ikut pengaturan & mode tes dari tablet (disimpan di penyimpanan app yang sama)
 if (TV) setInterval(() => {
   try {
-    const raw = localStorage.getItem('cdTB') || '{}'; if (raw !== window.__lastC) { window.__lastC = raw; C = {...DEF, ...JSON.parse(raw)}; texts(); applyLogo(); }
+    const raw = localStorage.getItem('cdTB') || '{}'; if (raw !== window.__lastC) { window.__lastC = raw; C = {...DEF, ...JSON.parse(raw)}; texts(); applyLogo(); fit(); }
     const o = JSON.parse(localStorage.getItem('cdOff') || 'null'); const no = o ? o.off || 0 : 0; if (Math.abs(no - offset) > 50) { offset = no; lastSec = null; }
   } catch (e) {}
 }, 700);
