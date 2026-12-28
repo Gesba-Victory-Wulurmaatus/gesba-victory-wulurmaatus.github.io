@@ -62,6 +62,8 @@ public class TvService extends Service {
         return "{\"available\":" + (d != null) + ",\"showing\":" + showing + ",\"name\":\"" + name + "\"}";
     }
 
+    static boolean running() { return inst != null && inst.wl != null; }
+
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override
