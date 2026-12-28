@@ -260,7 +260,7 @@ function frame() {
   const k = Math.max(0, Math.min(1, 1 - rr / 3600e3));
   const sec = Math.ceil(r / 1000);
   if (sec !== lastSec) {
-    if (lastSec !== null && ph >= 3 && ph <= 5) { const c = CIR[(sec % CIR.length + CIR.length) % CIR.length]; c.pulse = 1; }
+    
     if (ph === 5 && r > 0) {
       $('#ten').innerHTML = `<span>${sec}</span>`;
       const b = document.createElement('div'); b.className = 'burst' + (sec % 2 ? ' b' : ''); $('#stage').appendChild(b); setTimeout(() => b.remove(), 1100);
@@ -282,12 +282,11 @@ function frame() {
       c.el.style.transform = `translate(${x - c.r}px,${y - c.r}px) scale(${sc.toFixed(3)})`; return;
     }
     const on = i < n && ph !== 5;
-    const sp = .08 + k * .3 + (ph === 4 ? .35 : 0);
-    const amp = 18 + k * 50 + (ph >= 3 ? 30 : 0);
-    const x = c.x + Math.sin(tt * sp + c.ph) * amp, y = c.y + Math.cos(tt * sp * .8 + c.ph * 1.3) * amp * .7;
-    c.pulse *= .9;
-    const sc = (on ? 1 : 0) * (1 + k * .15 + c.pulse * .12);
-    c.el.style.transform = `translate(${x - c.r}px,${y - c.r}px) scale(${sc.toFixed(3)})`;
+    // gerak halus: melayang pelan memutar + bernapas lambat (tanpa getar)
+    const sp = .06 + k * .04, dir = i % 2 ? -1 : 1, amp = 50 + k * 40;
+    const x = c.x + Math.cos(tt * sp * dir + c.ph) * amp, y = c.y + Math.sin(tt * sp * dir + c.ph) * amp * .6;
+    const sc = (on ? 1 : 0) * (1 + k * .12 + Math.sin(tt * .35 + c.ph) * .04);
+    c.el.style.transform = `translate3d(${x - c.r}px,${y - c.r}px,0) scale(${sc.toFixed(4)})`;
     c.el.style.transition = on ? 'background 1.6s ease' : 'transform .8s ease, background 1.6s ease';
   });
   if (ph === 6 && t - confT > 160) { confT = t; confetti(); }
