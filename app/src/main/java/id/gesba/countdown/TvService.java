@@ -35,6 +35,8 @@ public class TvService extends Service {
     private static TvService inst;
     private DisplayManager dm;
     private TvPres pres;
+    private WebView ov; private WindowManager ovWm; private int ovId = -1;
+    static String lastErr = "";
     private PowerManager.WakeLock wl;
     private final Handler h = new Handler(Looper.getMainLooper());
 
@@ -42,8 +44,9 @@ public class TvService extends Service {
         @Override public void onDisplayAdded(int id) { h.postDelayed(TvService.this::show, 600); }
         @Override public void onDisplayRemoved(int id) {
             if (pres != null) { try { if (pres.getDisplay().getDisplayId() == id) { pres.dismiss(); pres = null; } } catch (Exception e) { pres = null; } }
+            if (ovId == id) removeOv();
         }
-        @Override public void onDisplayChanged(int id) { }
+        @Override public void onDisplayChanged(int id) { if (!showing()) h.postDelayed(TvService.this::show, 600); }
     };
 
     static Display target(Context c) {
@@ -57,9 +60,34 @@ public class TvService extends Service {
 
     static String status(Context c) {
         Display d = target(c);
-        boolean showing = inst != null && inst.pres != null && inst.pres.isShowing();
-        String name = d != null ? d.getName().replace("\"", "'") : "";
-        return "{\"available\":" + (d != null) + ",\"showing\":" + showing + ",\"name\":\"" + name + "\"}";
+        boolean showing = inst != null && inst.showing();
+        String name = d != null ? d.getName() : "";
+        StringBuilder all = new StringBuilder();
+        DisplayManager m = (DisplayManager) c.getSystemService(Context.DISPLAY_SERVICE);
+        if (m != null) for (Display x : m.getDisplays()) all.append(all.length() > 0 ? " | " : "").append(x.getDisplayId()).append(": ").append(x.getName());
+        return "{\"available\":" + (d != null) + ",\"showing\":" + showing + ",\"name\":\"" + esc(name) + "\",\"displays\":\"" + esc(all.toString()) + "\",\"err\":\"" + esc(lastErr) + "\"}";
+    }
+
+    private static String esc(String x) { return x == null ? "" : x.replace("\\", "/").replace("\"", "'").replace("\n", " "); }
+
+    boolean showing() { return ov != null || (pres != null && pres.isShowing()); }
+
+    private void removeOv() {
+        try { if (ov != null && ovWm != null) ovWm.removeViewImmediate(ov); } catch (Exception ignored) {}
+        try { if (ov != null) ov.destroy(); } catch (Exception ignored) {}
+        ov = null; ovWm = null; ovId = -1;
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    static WebView makeWeb(Context c) {
+        WebView w = new WebView(c);
+        w.setBackgroundColor(Color.BLACK);
+        WebSettings s = w.getSettings();
+        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(true);
+        w.setWebChromeClient(new WebChromeClient());
+        w.loadUrl("file:///android_asset/countdown.html?tv=1");
+        return w;
     }
 
     static boolean running() { return inst != null && inst.wl != null; }
@@ -105,24 +133,39 @@ public class TvService extends Service {
 
     private void show() {
         Display d = target(this);
-        if (d == null) return;
+        if (d == null) { lastErr = ""; return; }
+        if (ov != null && ovId == d.getDisplayId()) return;
         if (pres != null && pres.isShowing() && pres.getDisplay().getDisplayId() == d.getDisplayId()) return;
+        removeOv();
         try { if (pres != null) pres.dismiss(); } catch (Exception ignored) {}
+        pres = null;
+        // cara 1: jendela overlay langsung di layar TV (tetap tampil walau app ditutup)
         try {
+            int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
             Context dc = createDisplayContext(d);
-            if (Build.VERSION.SDK_INT >= 30) dc = dc.createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
-            pres = new TvPres(dc, d);
-            if (pres.getWindow() != null) {
-                pres.getWindow().setType(Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE);
-                pres.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            }
+            if (Build.VERSION.SDK_INT >= 30) dc = dc.createWindowContext(type, null);
+            WindowManager wm = (WindowManager) dc.getSystemService(Context.WINDOW_SERVICE);
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                android.graphics.PixelFormat.OPAQUE);
+            WebView w = makeWeb(dc);
+            wm.addView(w, lp);
+            ov = w; ovWm = wm; ovId = d.getDisplayId(); lastErr = "";
+            return;
+        } catch (Throwable e) { lastErr = "overlay: " + e; removeOv(); }
+        // cara 2: Presentation biasa
+        try {
+            pres = new TvPres(this, d);
+            if (pres.getWindow() != null) pres.getWindow().setType(Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE);
             pres.show();
-        } catch (Exception e) { pres = null; }
+            lastErr = "";
+        } catch (Throwable e) { lastErr += " | presentation: " + e; pres = null; }
     }
 
     private void stopAll() {
         try { if (pres != null) pres.dismiss(); } catch (Exception ignored) {}
-        pres = null;
+        pres = null; removeOv();
         try { if (wl != null && wl.isHeld()) wl.release(); } catch (Exception ignored) {}
         wl = null;
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true);
@@ -133,7 +176,7 @@ public class TvService extends Service {
     public void onDestroy() {
         try { if (dm != null) dm.unregisterDisplayListener(dl); } catch (Exception ignored) {}
         try { if (pres != null) pres.dismiss(); } catch (Exception ignored) {}
-        pres = null; inst = null;
+        pres = null; removeOv(); inst = null;
         super.onDestroy();
     }
 
@@ -141,20 +184,11 @@ public class TvService extends Service {
         private WebView wv;
         TvPres(Context c, Display d) { super(c, d); }
 
-        @SuppressLint("SetJavaScriptEnabled")
         @Override
         protected void onCreate(Bundle b) {
             super.onCreate(b);
-            wv = new WebView(getContext());
-            wv.setBackgroundColor(Color.BLACK);
-            WebSettings s = wv.getSettings();
-            s.setJavaScriptEnabled(true);
-            s.setDomStorageEnabled(true);
-            s.setMediaPlaybackRequiresUserGesture(false);
-            s.setAllowFileAccess(true);
-            wv.setWebChromeClient(new WebChromeClient());
+            wv = makeWeb(getContext());
             setContentView(wv, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            wv.loadUrl("file:///android_asset/countdown.html?tv=1");
         }
 
         @Override

@@ -57,6 +57,7 @@ textarea{width:100%;resize:none;min-height:78px;font-size:15px;line-height:1.4;m
       <div class="sw" id="tvSw"></div>
     </div>
     <button class="btn" id="perm">Beri izin tampil di atas aplikasi lain</button>
+    <p class="note" id="why" style="display:none;margin:14px 0 0"></p>
   </div>
 
   <div class="card left"><small id="lbl">Menuju 2027</small><div id="left">--:--:--</div><em id="test"></em></div>
@@ -68,6 +69,8 @@ textarea{width:100%;resize:none;min-height:78px;font-size:15px;line-height:1.4;m
     <div class="it col"><b>Teks setelah jam 00.00</b><textarea id="fV"></textarea></div>
   </div>
 
+  <div class="list" style="margin-top:14px"><div class="it" id="mir"><div class="tx"><b>Putar layar penuh di tablet</b><span>Untuk proyeksi mode cermin. Tekan kembali untuk keluar.</span></div><svg viewBox="0 0 24 24" width="24" height="24" fill="#C9B8FF"><path d="M8 5v14l11-7z"/></svg></div></div>
+
   <h2>Uji coba</h2>
   <div class="list">
     <div class="chips">
@@ -78,6 +81,7 @@ textarea{width:100%;resize:none;min-height:78px;font-size:15px;line-height:1.4;m
       <button class="chip" data-ms="0" id="real">Waktu asli</button>
     </div>
   </div>
+  <p class="note" id="diag" style="font-size:11px;opacity:.6"></p>
   <p class="note">Countdown otomatis tampil di TV begitu TV tersambung (HDMI atau proyeksi nirkabel). Aplikasi ini boleh ditutup, countdown tetap jalan di TV. Untuk mematikannya, matikan tombol Layar TV di atas atau tekan Hentikan di notifikasi.</p>
 </div>
 <script>
@@ -127,7 +131,14 @@ function upd() {
     : !st.running ? 'Mati'
     : st.showing ? (st.name || 'Layar eksternal')
     : 'Menunggu TV tersambung…';
+  const why = perm && st.running && !st.showing;
+  $('#why').style.display = why ? 'block' : 'none';
+  if (why) $('#why').textContent = st.available
+    ? 'TV terdeteksi tapi gagal ditampilkan. Kirim tangkapan layar ini ke pembuat aplikasi.'
+    : 'Tablet belum mendeteksi TV sebagai layar kedua. Kalau TV cuma mencerminkan layar tablet, pakai "Putar layar penuh di tablet" di bawah.';
+  $('#diag').textContent = 'Layar: ' + (st.displays || '-') + (st.err ? ' · ' + st.err : '');
 }
+$('#mir').onclick = () => { try { A.mirror(); } catch (e) {} };
 $('#tvSw').onclick = () => { if (!A) return; try { JSON.parse(A.tvStatus()).running ? A.stopTv() : A.startTv(); } catch (e) {} setTimeout(upd, 600); };
 $('#perm').onclick = () => { try { A.openPerm(); } catch (e) {} };
 setInterval(upd, 1000); upd();

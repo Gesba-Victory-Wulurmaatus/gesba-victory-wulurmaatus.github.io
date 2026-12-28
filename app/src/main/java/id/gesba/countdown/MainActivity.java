@@ -42,7 +42,21 @@ public class MainActivity extends Activity {
         autoStart();
     }
 
-    private boolean askedPerm = false;
+    private boolean askedPerm = false, inMirror = false;
+
+    private void immersive(boolean on) {
+        getWindow().getDecorView().setSystemUiVisibility(on ? (android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+            | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION) : 0);
+    }
+
+    @Override public void onBackPressed() {
+        if (inMirror) { inMirror = false; immersive(false); wv.loadUrl("file:///android_asset/menu.html"); return; }
+        super.onBackPressed();
+    }
+
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f && inMirror) immersive(true); }
+
 
     private boolean canOverlay() { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this); }
 
@@ -74,6 +88,7 @@ public class MainActivity extends Activity {
     class Bridge {
         @JavascriptInterface public void startTv() { runOnUiThread(MainActivity.this::startTvNow); }
         @JavascriptInterface public void stopTv() { runOnUiThread(() -> { getSharedPreferences("s", 0).edit().putBoolean("off", true).apply(); startService(new Intent(MainActivity.this, TvService.class).setAction(TvService.ACT_STOP)); }); }
+        @JavascriptInterface public void mirror() { runOnUiThread(() -> { inMirror = true; immersive(true); wv.loadUrl("file:///android_asset/countdown.html?tv=1"); }); }
         @JavascriptInterface public void openPerm() { runOnUiThread(MainActivity.this::openPerm); }
         @JavascriptInterface public String tvStatus() { String st = TvService.status(MainActivity.this); return st.substring(0, st.length() - 1) + ",\"perm\":" + canOverlay() + ",\"running\":" + TvService.running() + "}"; }
     }
