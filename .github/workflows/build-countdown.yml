@@ -1,0 +1,41 @@
+name: Build APK Countdown
+
+on:
+  push:
+    branches: [countdown-apk]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build APK
+        env:
+          VCODE: ${{ github.run_number }}
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk CountdownTahunBaru.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CountdownTahunBaru-apk
+          path: CountdownTahunBaru.apk
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: countdown-v1.0.${{ github.run_number }}
+          name: Countdown Tahun Baru v1.0.${{ github.run_number }}
+          target_commitish: countdown-apk
+          make_latest: true
+          files: CountdownTahunBaru.apk

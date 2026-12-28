@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'id.gesba.countdown'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'id.gesba.countdown'
+        minSdk 24
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('VCODE') ?: '1')
+        versionName '1.0.' + (System.getenv('VCODE') ?: '1')
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
