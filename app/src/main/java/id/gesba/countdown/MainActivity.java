@@ -40,9 +40,30 @@ public class MainActivity extends Activity {
         wv.loadUrl("file:///android_asset/menu.html");
         getSharedPreferences("s", 0).edit().putBoolean("off", false).apply();
         autoStart();
+        hd.postDelayed(watch, 2000);
     }
 
     private boolean askedPerm = false, inMirror = false;
+    private android.app.Presentation actPres;
+    private final android.os.Handler hd = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    /** Cadangan: cara yang sama dengan layar pelanggan app kasir (Presentation dari activity). */
+    private final Runnable watch = new Runnable() { @Override public void run() {
+        try {
+            boolean svcOk = TvService.running() && TvService.isShowing();
+            android.view.Display d = TvService.target(MainActivity.this);
+            boolean off = getSharedPreferences("s", 0).getBoolean("off", false);
+            if (!svcOk && d != null && !off && !inMirror) {
+                if (actPres == null || !actPres.isShowing() || actPres.getDisplay().getDisplayId() != d.getDisplayId()) {
+                    try { if (actPres != null) actPres.dismiss(); } catch (Exception ignored) {}
+                    actPres = new TvService.TvPres(MainActivity.this, d);
+                    actPres.show();
+                }
+            } else if ((svcOk || off || d == null) && actPres != null) { try { actPres.dismiss(); } catch (Exception ignored) {} actPres = null; }
+        } catch (Throwable e) { TvService.lastErr += " | activity: " + e; actPres = null; }
+        hd.postDelayed(this, 1500);
+    } };
+
 
     private void immersive(boolean on) {
         getWindow().getDecorView().setSystemUiVisibility(on ? (android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -90,11 +111,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void stopTv() { runOnUiThread(() -> { getSharedPreferences("s", 0).edit().putBoolean("off", true).apply(); startService(new Intent(MainActivity.this, TvService.class).setAction(TvService.ACT_STOP)); }); }
         @JavascriptInterface public void mirror() { runOnUiThread(() -> { inMirror = true; immersive(true); wv.loadUrl("file:///android_asset/countdown.html?tv=1"); }); }
         @JavascriptInterface public void openPerm() { runOnUiThread(MainActivity.this::openPerm); }
-        @JavascriptInterface public String tvStatus() { String st = TvService.status(MainActivity.this); return st.substring(0, st.length() - 1) + ",\"perm\":" + canOverlay() + ",\"running\":" + TvService.running() + "}"; }
+        @JavascriptInterface public String tvStatus() {
+            String st = TvService.status(MainActivity.this);
+            boolean ap = actPres != null && actPres.isShowing();
+            if (ap) st = st.replace("\"showing\":false", "\"showing\":true");
+            return st.substring(0, st.length() - 1) + ",\"perm\":" + canOverlay() + ",\"running\":" + (TvService.running() || ap) + ",\"act\":" + ap + "}";
+        }
     }
 
     @Override
     protected void onDestroy() {
+        hd.removeCallbacks(watch);
+        try { if (actPres != null) actPres.dismiss(); } catch (Exception ignored) {}
         try { if (wv != null) { wv.removeJavascriptInterface("Android"); wv.destroy(); } } catch (Exception ignored) {}
         super.onDestroy();
     }

@@ -90,6 +90,8 @@ public class TvService extends Service {
         return w;
     }
 
+    static boolean isShowing() { return inst != null && inst.showing(); }
+
     static boolean running() { return inst != null && inst.wl != null; }
 
     @Override public IBinder onBind(Intent i) { return null; }

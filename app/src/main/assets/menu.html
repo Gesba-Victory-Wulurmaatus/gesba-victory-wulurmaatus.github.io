@@ -129,7 +129,7 @@ function upd() {
   $('#tvT').textContent = st.showing ? 'Tampil di TV' : 'Layar TV';
   $('#tvS').textContent = !perm ? 'Butuh izin tampil di atas aplikasi lain'
     : !st.running ? 'Mati'
-    : st.showing ? (st.name || 'Layar eksternal')
+    : st.showing ? (st.name || 'Layar eksternal') + (st.act ? ' · jangan tutup aplikasi' : '')
     : 'Menunggu TV tersambung…';
   const why = perm && st.running && !st.showing;
   $('#why').style.display = why ? 'block' : 'none';
