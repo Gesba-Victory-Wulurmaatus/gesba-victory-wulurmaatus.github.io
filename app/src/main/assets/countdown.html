@@ -12,13 +12,15 @@ body.dark{}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Jost',sans-serif;cursor:none}
 body.ui{cursor:default}
+@keyframes breathe{from{opacity:.6}to{opacity:.42}}
+.cir:nth-child(2){animation-delay:-2s}.cir:nth-child(3){animation-delay:-4s}.cir:nth-child(4){animation-delay:-5.5s}
 #clock,#ten{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
 #stage{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--ink);overflow:hidden;transition:background 1.6s ease,color 1.6s ease}
 .grain{position:absolute;inset:0;pointer-events:none;z-index:50;opacity:.05;mix-blend-mode:screen;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 body.dark .grain{mix-blend-mode:screen;opacity:.07}
 /* lingkaran */
 #circles{position:absolute;inset:0;z-index:3;pointer-events:none}
-.cir{position:absolute;border-radius:50%;background:var(--c1);mix-blend-mode:var(--blend);opacity:.88;will-change:transform;transition:background 1.6s ease}
+.cir{position:absolute;border-radius:50%;animation:breathe 7s ease-in-out infinite alternate;background:var(--c1);mix-blend-mode:var(--blend);opacity:.88;will-change:transform;transition:background 1.6s ease}
 .cir.b{background:var(--c2)}
 /* teks besar diputar (ala poster) */
 .big{position:absolute;z-index:2;font-weight:900;line-height:.78;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap;transform-origin:0 0;transform:rotate(-90deg)}
@@ -103,7 +105,7 @@ body.p4 .unit i{font-size:80px!important}
 body.p5 #top,body.p6 #top{opacity:0}
 #celName{display:none}
 #celLogo{position:absolute;right:70px;top:60px;width:190px;height:190px;z-index:2;animation:fadeUp 1s 1.3s both}
-.cir{opacity:.55!important}
+.cir{opacity:.55}
 #logo{width:220px!important;height:100px!important;right:60px!important;bottom:50px!important;opacity:.9}
 
 /* ===== motion perayaan: logo + angka tahun + ucapan jadi satu ===== */
@@ -283,12 +285,11 @@ function frame() {
       c.el.style.transform = `translate(${x - c.r}px,${y - c.r}px) scale(${sc.toFixed(3)})`; return;
     }
     const on = i < n && ph !== 5;
-    // gerak halus: melayang pelan memutar + bernapas lambat (tanpa getar)
-    const sp = .06 + k * .04, dir = i % 2 ? -1 : 1, amp = 50 + k * 40;
-    const x = c.x + Math.cos(tt * sp * dir + c.ph) * amp, y = c.y + Math.sin(tt * sp * dir + c.ph) * amp * .6;
-    const sc = (on ? 1 : 0) * (1 + k * .12 + Math.sin(tt * .35 + c.ph) * .04);
-    c.el.style.transform = `translate3d(${x - c.r}px,${y - c.r}px,0) scale(${sc.toFixed(4)})`;
-    c.el.style.transition = on ? 'background 1.6s ease' : 'transform .8s ease, background 1.6s ease';
+    // diam (tanpa gerak terus-menerus supaya tidak tampak bergetar di TV), cuma pindah pelan saat fase berganti
+    const sc = (on ? 1 : 0) * (1 + Math.round(k * 4) * .03);
+    const tf = `translate3d(${c.x - c.r}px,${c.y - c.r}px,0) scale(${sc.toFixed(2)})`;
+    if (c.el.dataset.tf !== tf) { c.el.dataset.tf = tf; c.el.style.transform = tf; }
+    c.el.style.transition = 'transform 2.5s cubic-bezier(.4,0,.2,1), background 1.6s ease';
   });
   if (ph === 6 && t - confT > 160) { confT = t; confetti(); }
   const nd = new Date(t), p2n = n => String(n).padStart(2, '0');
