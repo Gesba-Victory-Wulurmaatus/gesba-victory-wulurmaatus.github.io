@@ -93,15 +93,7 @@ public class TvService extends Service {
         s.setLoadWithOverviewMode(false);
         s.setTextZoom(100);
         s.setSupportZoom(false);
-        // skala dihitung dari lebar layar TV asli (piksel), supaya halaman 1920 px pas satu layar
-        final int[] lastW = {0};
-        w.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int pw = r - l;
-            if (pw <= 0 || pw == lastW[0]) return;
-            lastW[0] = pw;
-            w.setInitialScale(Math.max(1, Math.round(pw * 100f / 1920f)));
-            w.loadUrl("file:///android_asset/countdown.html?tv=1");
-        });
+        w.loadUrl("file:///android_asset/countdown.html?tv=1");
         return w;
     }
 
